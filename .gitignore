@@ -1,0 +1,25 @@
+# Secretos. Una clave subida al repositorio descuenta el componente de seguridad completo.
+.env
+.env.*
+!.env.ejemplo
+*.key
+*.pem
+credenciales*.json
+
+# Dependencias
+node_modules/
+
+# Bases locales
+*.sqlite
+*.sqlite3
+*.db
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporales
+*.log
+tmp/
