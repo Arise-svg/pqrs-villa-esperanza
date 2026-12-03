@@ -1,0 +1,12 @@
+-- Activacion de Row Level Security
+-- Ejecutar despues de 01-esquema.sql
+
+ALTER TABLE public.alertas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bitacora_agente ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.calendario ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.dependencias ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.eventos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.festivos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.pqrs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.respuestas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tipos_pqrs ENABLE ROW LEVEL SECURITY;
