@@ -404,32 +404,6 @@
         80
       ],
       "webhookId": "4c5349ea-c75a-4908-9b87-2bbf03badbfc"
-    },
-    {
-      "parameters": {},
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        1360,
-        544
-      ],
-      "id": "1f9f20bd-e50a-4d2d-9948-82014c99a1a2",
-      "name": "When clicking ‘Execute workflow’"
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT\n    n.radicado,\n    current_setting('TimeZone') AS zona_sesion,\n    n.fecha_radicacion::text AS fecha_original,\n\n    TO_CHAR(\n        (n.fecha_radicacion AT TIME ZONE 'UTC')\n        AT TIME ZONE 'America/Bogota',\n        'DD/MM/YYYY HH24:MI:SS'\n    ) AS fecha_radicacion_colombia,\n\n    TO_CHAR(\n        n.fecha_limite,\n        'DD/MM/YYYY'\n    ) AS fecha_limite_formateada\n\nFROM public.pqrs AS n\nWHERE n.radicado = 'PQRS-2026-0036';",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.8,
-      "position": [
-        1616,
-        544
-      ],
-      "id": "f9340c50-dc37-4d88-b4f9-8e974e473ed1",
-      "name": "Execute a SQL query"
     }
   ],
   "connections": {
@@ -592,17 +566,6 @@
           {
             "node": "Agente clasificador",
             "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "When clicking ‘Execute workflow’": {
-      "main": [
-        [
-          {
-            "node": "Execute a SQL query",
-            "type": "main",
             "index": 0
           }
         ]

@@ -3,26 +3,6 @@
   "nodes": [
     {
       "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "field": "cronExpression",
-              "expression": "0 7 * * 1-5"
-            }
-          ]
-        }
-      },
-      "id": "aa336610-59d0-408e-ae57-5b0a50890396",
-      "name": "Todos los dias a las 7 am",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        128
-      ]
-    },
-    {
-      "parameters": {
         "operation": "executeQuery",
         "query": "SELECT\n    v.radicado,\n    v.tipo,\n    v.dependencia,\n    v.asunto,\n    v.prioridad,\n    v.fecha_limite,\n\n    TO_CHAR(\n        v.fecha_limite,\n        'DD/MM/YYYY'\n    ) AS fecha_limite_formateada,\n\n    v.fecha_limite =\n        (NOW() AT TIME ZONE 'America/Bogota')::date\n        AS vence_hoy,\n\n    v.dias_habiles_restantes,\n    d.nombre AS dependencia_nombre,\n    d.correo_notificacion\n\nFROM public.v_pqrs_estado v\n\nJOIN public.dependencias d\n    ON d.codigo = v.dependencia\n\nWHERE v.estado <> 'respondida'\n    AND NOT v.vencida\n    AND v.dias_habiles_restantes BETWEEN 0 AND 3\n    AND NOT v.alerta_enviada\n\nORDER BY\n    v.dependencia,\n    v.dias_habiles_restantes;",
         "options": {}
@@ -144,20 +124,29 @@
         1344,
         0
       ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "aa336610-59d0-408e-ae57-5b0a50890396",
+      "name": "Lunes a viernes a las 7 am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        128
+      ]
     }
   ],
   "connections": {
-    "Todos los dias a las 7 am": {
-      "main": [
-        [
-          {
-            "node": "Buscar PQRS por vencer",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Buscar PQRS por vencer": {
       "main": [
         [
@@ -214,6 +203,17 @@
         [
           {
             "node": "Marcar alerta enviada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lunes a viernes a las 7 am": {
+      "main": [
+        [
+          {
+            "node": "Buscar PQRS por vencer",
             "type": "main",
             "index": 0
           }

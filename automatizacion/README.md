@@ -524,3 +524,139 @@ en una instalacion independiente.
 
 Las comprobaciones realizadas no constituyen una auditoria
 exhaustiva de seguridad de toda la base de datos.
+
+---
+
+## Cierre de la etapa de automatizacion n8n
+
+Fecha de validacion: 5 de diciembre de 2026.
+
+### Workflows definitivos
+
+| Workflow | Nodos | Estado local |
+|---|---:|---|
+| Radicacion PQRS | 16 | Publicado |
+| Alertas de vencimiento | 8 | Publicado |
+
+En n8n 2.45.7 se utiliza Publish para habilitar
+los disparadores de produccion.
+
+Los workflows temporales y de recuperacion SMTP
+deben permanecer sin publicar.
+
+### Formulario de produccion
+
+URL local utilizada durante la demostracion:
+
+http://localhost:5679/form/fdcc8890-b786-4703-a350-83e3e459b116
+
+El formulario puede abrirse sin ejecutar manualmente
+el workflow desde el editor de n8n.
+
+La URL puede cambiar al importar el workflow en otra
+instancia.
+
+Se verifico la disponibilidad del formulario de produccion.
+El envio completo mediante esta URL queda pendiente
+de una prueba final.
+
+La instancia permanece restringida a localhost.
+Publicar un workflow no significa exponerlo a Internet.
+
+### Programacion de alertas
+
+- Expresion cron: 0 7 * * 1-5
+- Frecuencia: lunes a viernes.
+- Hora: 7:00 AM.
+- Zona horaria de la instancia: America/Bogota.
+- El disparador cron no excluye automaticamente festivos.
+- Docker y el contenedor n8n-pqrs deben permanecer activos.
+
+La prueba manual del flujo fue exitosa.
+La primera ejecucion programada real queda pendiente
+de observacion.
+
+### Pruebas funcionales verificadas
+
+| Prueba | Resultado |
+|---|---|
+| Radicacion normal | PQRS-2026-0036 |
+| Rechazo de datos invalidos | Exitoso |
+| Radicacion anonima | PQRS-2026-0037 |
+| Campos personales anonimizados | 4 de 4 |
+| Escalamiento por anonimato | Exitoso |
+| PQRS notificadas por vencimiento | 6 |
+| Correos de alertas recibidos | 4 |
+| Alertas duplicadas en prueba consecutiva | 0 |
+| Recuperacion manual de correo SMTP | Exitosa |
+
+### Incidente SMTP y solucion
+
+Durante las pruebas de fallo SMTP se modifico
+una credencial compartida por varios workflows.
+
+Error observado:
+
+ECONNREFUSED 127.0.0.1:1
+
+Se restauro la credencial de Gmail mediante:
+
+- Host: smtp.gmail.com
+- Puerto: 465
+- SSL/TLS: activado.
+- Credencial local: SMTP - Gmail PQRS.
+
+La notificacion pendiente de la PQRS-2026-0037
+se recupero mediante un workflow auxiliar con una
+consulta PostgreSQL de solo lectura y un nodo SMTP.
+
+El servidor devolvio 250 2.0.0 OK y se confirmo
+la recepcion efectiva del correo.
+
+No se genero otra PQRS ni se modificaron los
+registros existentes durante la recuperacion.
+
+### Estado de la base de datos al cierre de las pruebas
+
+| Indicador | Total |
+|---|---:|
+| PQRS registradas | 37 |
+| Solicitudes anonimas | 4 |
+| Registros de bitacora | 37 |
+| Alertas registradas | 6 |
+
+### Versiones portables del repositorio
+
+Los archivos JSON definitivos conservan los nodos,
+las conexiones y la configuracion de los workflows.
+
+Se retiraron las referencias a credenciales,
+los metadatos internos y los datos fijados.
+
+Las copias se guardaron con active = false para
+evitar activaciones accidentales al importarlas.
+
+Los workflows originales permanecen publicados
+en la instancia local.
+
+Despues de importar, se deben configurar nuevamente
+las credenciales y publicar los workflows requeridos.
+
+### Limitaciones registradas
+
+- La solicitud anonima fue clasificada como queja
+  en lugar de denuncia.
+- La recuperacion de notificaciones SMTP fallidas
+  fue manual, no automatica.
+- La prueba de fallo parcial SMTP fue simulada.
+- No se ha verificado la prevencion de duplicados
+  bajo ejecuciones concurrentes.
+- El historial de n8n puede conservar datos
+  originales recibidos por el formulario.
+- La descripcion libre puede contener informacion
+  personal introducida por el ciudadano.
+- La migracion SQL consolidada no ha sido probada
+  desde cero en una instalacion independiente.
+
+Esta seccion actualiza el estado de los workflows
+y los resultados de las pruebas descritas anteriormente.
