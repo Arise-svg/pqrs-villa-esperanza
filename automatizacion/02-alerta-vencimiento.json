@@ -1,0 +1,230 @@
+{
+  "name": "PQRS Villa Esperanza - 2 Alerta de vencimiento",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "aa336610-59d0-408e-ae57-5b0a50890396",
+      "name": "Todos los dias a las 7 am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    v.radicado,\n    v.tipo,\n    v.dependencia,\n    v.asunto,\n    v.prioridad,\n    v.fecha_limite,\n\n    TO_CHAR(\n        v.fecha_limite,\n        'DD/MM/YYYY'\n    ) AS fecha_limite_formateada,\n\n    v.fecha_limite =\n        (NOW() AT TIME ZONE 'America/Bogota')::date\n        AS vence_hoy,\n\n    v.dias_habiles_restantes,\n    d.nombre AS dependencia_nombre,\n    d.correo_notificacion\n\nFROM public.v_pqrs_estado v\n\nJOIN public.dependencias d\n    ON d.codigo = v.dependencia\n\nWHERE v.estado <> 'respondida'\n    AND NOT v.vencida\n    AND v.dias_habiles_restantes BETWEEN 0 AND 3\n    AND NOT v.alerta_enviada\n\nORDER BY\n    v.dependencia,\n    v.dias_habiles_restantes;",
+        "options": {}
+      },
+      "id": "dc490e1f-a235-4d11-96c3-85ca9e15ef2a",
+      "name": "Buscar PQRS por vencer",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        224,
+        128
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "562f43fa-225d-46c3-8260-539e1f2688fa",
+              "leftValue": "={{ $json.radicado }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4b52cee2-70bf-4c83-a229-a0bac2bada9f",
+      "name": "Hay algo por notificar",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        128
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e53f677d-ad61-4e98-9466-e5f25e255df7",
+      "name": "Sin alertas hoy",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        688,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Agrupar las PQRS por dependencia.\n\nconst porDependencia = new Map();\nconst items = $input.all();\n\nfor (let i = 0; i < items.length; i++) {\n\n  const r = items[i].json;\n\n  if (!porDependencia.has(r.dependencia)) {\n\n    porDependencia.set(r.dependencia, {\n      dependencia: r.dependencia,\n      dependencia_nombre: r.dependencia_nombre,\n      correo_notificacion: r.correo_notificacion,\n      radicados: [],\n      filas: [],\n      indices: []\n    });\n\n  }\n\n  const g = porDependencia.get(r.dependencia);\n\n  g.radicados.push(r.radicado);\n  g.indices.push(i);\n\n  const restantes = Number(r.dias_habiles_restantes);\n\n  const cuando = r.vence_hoy === true\n    ? 'VENCE HOY'\n    : restantes === 0\n      ? 'Sin dias habiles restantes'\n      : restantes === 1\n        ? 'queda 1 dia habil'\n        : 'quedan ' + restantes + ' dias habiles';\n\n  g.filas.push(\n    '- ' + r.radicado +\n    '  [' + String(r.prioridad).toUpperCase() + ']  ' +\n    cuando + '\\n' +\n\n    '  Tipo: ' + r.tipo + '\\n' +\n\n    '  Asunto: ' + r.asunto + '\\n' +\n\n    '  Fecha limite: ' + r.fecha_limite_formateada\n  );\n\n}\n\nreturn Array.from(porDependencia.values()).map(g => ({\n\n  json: {\n    dependencia: g.dependencia,\n    dependencia_nombre: g.dependencia_nombre,\n    correo_notificacion: g.correo_notificacion,\n    cantidad: g.radicados.length,\n    radicados: g.radicados,\n    detalle: g.filas.join('\\n\\n')\n  },\n\n  pairedItem: g.indices.map(i => ({\n    item: i\n  }))\n\n}));"
+      },
+      "id": "65388fc6-9021-47e6-9774-9d7c7900b2dd",
+      "name": "Agrupar por dependencia",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        688,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.PQRS_CORREO_REMITENTE }}",
+        "toEmail": "={{ $json.correo_notificacion }}",
+        "subject": "=Alerta de vencimiento: {{ $json.cantidad }} PQRS de {{ $json.dependencia_nombre }} vencen en 3 dias habiles o menos",
+        "emailFormat": "text",
+        "text": "=Las siguientes PQRS asignadas a {{ $json.dependencia_nombre }} vencen dentro de los proximos 3 dias habiles.\n\n{{ $json.detalle }}\n\nRecuerde que el plazo se cuenta en dias habiles segun la Ley 1755 de 2015, articulo 14, y que una PQRS vencida expone a la entidad a una tutela y a una sancion disciplinaria.\n\nPara cerrar un radicado registre la respuesta de fondo con la herramienta registrar_respuesta. El agente automatico no puede cerrar PQRS.\n\nOficina de PQRS\nAlcaldia de Villa Esperanza",
+        "options": {}
+      },
+      "id": "daf67eed-474a-405b-b9f7-88eac4473266",
+      "name": "Avisar a la dependencia",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        912,
+        0
+      ],
+      "webhookId": "55e194c8-b6b9-41f3-86f6-d7e1b843e8b0",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recuperar exclusivamente los radicados\n// cuyos correos fueron aceptados por SMTP.\n\nconst radicados = new Set();\nconst fallidas = [];\nconst resultados = $input.all();\n\nlet correosAceptados = 0;\n\nfor (let i = 0; i < resultados.length; i++) {\n\n  const respuesta = resultados[i].json;\n\n  // Recuperar la dependencia asociada al envio.\n  const grupo = $('Agrupar por dependencia')\n    .itemMatching(i).json;\n\n  const destino = String(\n    grupo.correo_notificacion || ''\n  ).trim().toLowerCase();\n\n  const aceptados = Array.isArray(respuesta.accepted)\n    ? respuesta.accepted.map(\n        correo => String(correo).trim().toLowerCase()\n      )\n    : [];\n\n  const rechazados = Array.isArray(respuesta.rejected)\n    ? respuesta.rejected\n    : [];\n\n  const envioCorrecto =\n    !respuesta.error &&\n    destino !== '' &&\n    aceptados.includes(destino) &&\n    rechazados.length === 0;\n\n  if (!envioCorrecto) {\n\n    fallidas.push({\n      dependencia: grupo.dependencia,\n      radicados: grupo.radicados,\n      motivo: respuesta.error ||\n        'El servidor SMTP no confirmo el destinatario'\n    });\n\n    continue;\n\n  }\n\n  correosAceptados++;\n\n  for (const radicado of grupo.radicados || []) {\n\n    radicados.add(radicado);\n\n  }\n\n}\n\n// No ejecutar la actualizacion si no hubo envios aceptados.\n\nif (radicados.size === 0) {\n\n  if (fallidas.length > 0) {\n\n    throw new Error(\n      'Ningun correo fue aceptado por SMTP. ' +\n      'Las alertas permanecen pendientes.'\n    );\n\n  }\n\n  return [];\n\n}\n\nreturn [{\n  json: {\n    radicados: Array.from(radicados),\n    total: radicados.size,\n    correos_aceptados: correosAceptados,\n    dependencias_fallidas: fallidas\n  }\n}];"
+      },
+      "id": "2bb80705-098e-4ed6-9e7e-a03fd555367d",
+      "name": "Reunir radicados avisados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH actualizadas AS (\n\n    UPDATE public.pqrs\n\n    SET alerta_enviada = true\n\n    WHERE radicado IN (\n        SELECT jsonb_array_elements_text($1::jsonb)\n    )\n\n    AND NOT alerta_enviada\n\n    RETURNING\n        radicado,\n        dependencia,\n        fecha_limite\n\n),\n\nregistradas AS (\n\n    INSERT INTO public.alertas (\n        radicado,\n        tipo_alerta,\n        dias_restantes,\n        destino\n    )\n\n    SELECT\n        p.radicado,\n        'por vencer',\n\n        dias_habiles_entre(\n            (NOW() AT TIME ZONE 'America/Bogota')::date,\n            p.fecha_limite\n        ),\n\n        d.correo_notificacion\n\n    FROM actualizadas p\n\n    JOIN public.dependencias d\n        ON d.codigo = p.dependencia\n\n    RETURNING radicado\n\n)\n\nSELECT\n    (SELECT COUNT(*) FROM actualizadas)\n        AS pqrs_actualizadas,\n\n    (SELECT COUNT(*) FROM registradas)\n        AS alertas_registradas;",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json.radicados)] }}"
+        }
+      },
+      "id": "b456d289-9cde-4445-adef-b4c342c4b4d1",
+      "name": "Marcar alerta enviada",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1344,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Todos los dias a las 7 am": {
+      "main": [
+        [
+          {
+            "node": "Buscar PQRS por vencer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar PQRS por vencer": {
+      "main": [
+        [
+          {
+            "node": "Hay algo por notificar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hay algo por notificar": {
+      "main": [
+        [
+          {
+            "node": "Agrupar por dependencia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sin alertas hoy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agrupar por dependencia": {
+      "main": [
+        [
+          {
+            "node": "Avisar a la dependencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a la dependencia": {
+      "main": [
+        [
+          {
+            "node": "Reunir radicados avisados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reunir radicados avisados": {
+      "main": [
+        [
+          {
+            "node": "Marcar alerta enviada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "active": false,
+  "pinData": {}
+}

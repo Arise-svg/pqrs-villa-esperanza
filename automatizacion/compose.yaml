@@ -1,0 +1,31 @@
+name: pqrs
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n@sha256:9a8d8dcea75667496695d7810d7e1fe018a65efb36cc499d347f3931b3957b5d
+    pull_policy: never
+    container_name: n8n-pqrs
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:5679:5678"
+
+    environment:
+      TZ: America/Bogota
+      GENERIC_TIMEZONE: America/Bogota
+      N8N_HOST: localhost
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      N8N_WEBHOOK_URL: http://localhost:5679/
+      N8N_EDITOR_BASE_URL: http://localhost:5679/
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      PQRS_CORREO_REMITENTE: "${PQRS_CORREO_REMITENTE:?Configurar remitente en .env}"
+
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./pki:/opt/custom-certificates
+
+volumes:
+  n8n_data:
+    name: pqrs_n8n_data

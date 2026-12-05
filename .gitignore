@@ -23,3 +23,6 @@ Thumbs.db
 # Temporales
 *.log
 tmp/
+
+# Enlace simbolico local del certificado
+/automatizacion/pki/4cdc2cb7.0
