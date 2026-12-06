@@ -1,0 +1,19 @@
+{
+  "name": "pqrs-villa-esperanza-mcp",
+  "version": "1.0.0",
+  "description": "Servidor MCP de la Oficina de PQRS de la Alcaldia de Villa Esperanza. Proyecto final Seminario de Actualizacion 2026-2",
+  "type": "module",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node servidor.js",
+    "probar": "node probar-servidor.js",
+    "inspector": "npx @modelcontextprotocol/inspector node servidor.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "dotenv": "^17.2.3",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "license": "MIT"
+}

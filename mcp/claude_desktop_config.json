@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pqrs-villa-esperanza": {
+      "command": "node",
+      "args": ["/RUTA/ABSOLUTA/HASTA/pqrs-villa-esperanza/mcp/servidor.js"]
+    }
+  }
+}
