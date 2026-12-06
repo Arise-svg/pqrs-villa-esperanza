@@ -1,0 +1,27 @@
+{
+  "name": "pqrs-villa-esperanza-dashboard",
+  "version": "1.0.0",
+  "description": "Dashboard web institucional de PQRS de la Alcaldia de Villa Esperanza, integrado mediante Model Context Protocol (cliente MCP por STDIO). Proyecto final Seminario de Actualizacion 2026-2",
+  "private": true,
+  "type": "module",
+  "main": "servidor.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node servidor.js",
+    "dev": "node --watch-path=src --watch-path=servidor.js servidor.js",
+    "test": "node --test --test-concurrency=1 pruebas/cliente-mcp.test.js pruebas/api.test.js pruebas/seguridad.test.js pruebas/interfaz.test.js",
+    "test:integracion": "node --env-file=pruebas/integracion.env --test --test-concurrency=1 pruebas/integracion.test.js",
+    "verificar:mcp": "node scripts/verificar-mcp.js",
+    "vendor": "node scripts/copiar-vendor.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "chart.js": "4.6.2"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es-CO" data-tema="oscuro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Panel de indicadores administrativos de PQRS de la Alcaldía de Villa Esperanza, integrado mediante Model Context Protocol.">
+  <title>Panel de indicadores PQRS · Alcaldía de Villa Esperanza</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/impresion.css">
+  <script src="js/tema-inicial.js"></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-total" viewBox="0 0 24 24"><rect x="7" y="3" width="12" height="15" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/></symbol>
+    <symbol id="i-carpeta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-grafica" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16V5"/></symbol>
+    <symbol id="i-cronometro" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M10 2h4"/></symbol>
+    <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-escalar" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></symbol>
+    <symbol id="i-actualizar" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3.9L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.9 3.9L21 15"/><path d="M21 20v-5h-5"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-descargar" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
+    <symbol id="i-imprimir" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+    <symbol id="i-mcp" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5 10.8 15.8M16 7.5l-2.8 8.3M8.5 6h7"/></symbol>
+    <symbol id="i-tipos" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></symbol>
+    <symbol id="i-dependencias" viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/><path d="M2 21h20"/></symbol>
+    <symbol id="i-tabla" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></symbol>
+    <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  </svg>
+
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="encabezado" role="banner">
+    <div class="encabezado__marca">
+      <svg class="escudo" viewBox="0 0 64 72" role="img" aria-label="Escudo genérico de la Alcaldía de Villa Esperanza">
+        <path class="escudo__fondo" d="M32 2 6 11v22c0 17 11 30 26 37 15-7 26-20 26-37V11z"/>
+        <path class="escudo__borde" d="M32 7 11 14.5V33c0 14 9 25 21 31 12-6 21-17 21-31V14.5z"/>
+        <circle class="escudo__sol" cx="32" cy="36" r="9"/>
+        <path class="escudo__rayos" d="M32 21v5M20.5 25.5l3.5 3.5M43.5 25.5 40 29M16 36h5M43 36h5"/>
+        <path class="escudo__colinas" d="M13 50c6-6 12-8 19-5 7-3 13-1 19 5v4c-6 6-12 9-19 11-7-2-13-5-19-11z"/>
+        <path class="escudo__estrella" d="m32 11 1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/>
+      </svg>
+      <div class="encabezado__titulos">
+        <p class="encabezado__entidad">Alcaldía de Villa Esperanza</p>
+        <h1 class="encabezado__sistema">Sistema Integral de Gestión PQRS</h1>
+        <p class="encabezado__panel">Panel de indicadores administrativos</p>
+      </div>
+    </div>
+
+    <div class="encabezado__estado" aria-label="Estado de la integración">
+      <p class="actualizacion">
+        <span class="actualizacion__rotulo">Última actualización</span>
+        <time id="ultima-actualizacion" class="actualizacion__valor">Sin datos todavía</time>
+      </p>
+      <span id="chip-mcp" class="chip chip--neutro" role="status"><span class="chip__punto" aria-hidden="true"></span><span class="chip__texto">MCP: iniciando</span></span>
+      <span id="chip-datos" class="chip chip--neutro" role="status"><span class="chip__punto" aria-hidden="true"></span><span class="chip__texto">Datos: cargando</span></span>
+    </div>
+
+    <div class="encabezado__acciones">
+      <button id="btn-actualizar" class="boton boton--primario" type="button">
+        <svg class="icono" aria-hidden="true"><use href="#i-actualizar"/></svg><span>Actualizar</span>
+      </button>
+      <label class="selector">
+        <span class="visualmente-oculto">Actualización automática</span>
+        <select id="sel-intervalo" aria-label="Actualización automática">
+          <option value="30">Auto: 30 s</option>
+          <option value="60" selected>Auto: 60 s</option>
+          <option value="120">Auto: 2 min</option>
+          <option value="300">Auto: 5 min</option>
+          <option value="0">Auto: desactivada</option>
+        </select>
+      </label>
+      <button id="btn-tema" class="boton boton--icono" type="button" aria-label="Cambiar a tema claro" title="Cambiar tema">
+        <svg class="icono icono--sol" aria-hidden="true"><use href="#i-sol"/></svg>
+        <svg class="icono icono--luna" aria-hidden="true"><use href="#i-luna"/></svg>
+      </button>
+      <details class="menu" id="menu-exportar">
+        <summary class="boton"><svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg><span>Exportar</span></summary>
+        <div class="menu__lista" role="group" aria-label="Exportar datos en CSV">
+          <button type="button" data-exportar="resumen">Resumen y cumplimiento (CSV)</button>
+          <button type="button" data-exportar="tipos">PQRS por tipo (CSV)</button>
+          <button type="button" data-exportar="dependencias">PQRS por dependencia (CSV)</button>
+          <button type="button" data-exportar="vencidas">Solicitudes vencidas, vista actual (CSV)</button>
+        </div>
+      </details>
+      <button id="btn-imprimir" class="boton" type="button">
+        <svg class="icono" aria-hidden="true"><use href="#i-imprimir"/></svg><span>Imprimir reporte</span>
+      </button>
+    </div>
+    <p class="encabezado__mcp"><svg class="icono icono--peq" aria-hidden="true"><use href="#i-mcp"/></svg>Powered by Model Context Protocol (MCP)</p>
+  </header>
+
+  <div class="disposicion">
+    <nav class="navegacion" aria-label="Secciones del panel">
+      <button class="navegacion__alternar boton boton--icono" type="button" aria-expanded="false" aria-controls="lista-navegacion" aria-label="Mostrar secciones">
+        <svg class="icono" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+      <ul id="lista-navegacion" class="navegacion__lista">
+        <li><a href="#resumen" class="navegacion__enlace" aria-current="true"><svg class="icono" aria-hidden="true"><use href="#i-grafica"/></svg>Resumen general</a></li>
+        <li><a href="#cumplimiento" class="navegacion__enlace"><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>Cumplimiento</a></li>
+        <li><a href="#tipos" class="navegacion__enlace"><svg class="icono" aria-hidden="true"><use href="#i-tipos"/></svg>Tipos de PQRS</a></li>
+        <li><a href="#dependencias" class="navegacion__enlace"><svg class="icono" aria-hidden="true"><use href="#i-dependencias"/></svg>Dependencias</a></li>
+        <li><a href="#vencidas" class="navegacion__enlace"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>Solicitudes vencidas</a></li>
+        <li><a href="#integracion" class="navegacion__enlace"><svg class="icono" aria-hidden="true"><use href="#i-mcp"/></svg>Estado de integración MCP</a></li>
+      </ul>
+      <p class="navegacion__pie">Datos obtenidos en tiempo real mediante MCP. Sin valores simulados.</p>
+    </nav>
+
+    <main id="contenido" class="contenido" tabindex="-1">
+      <div class="solo-impresion impresion-encabezado">
+        <p>Alcaldía de Villa Esperanza · Sistema Integral de Gestión PQRS</p>
+        <p>Reporte de indicadores administrativos · Datos leídos: <span id="impresion-fecha">—</span></p>
+      </div>
+
+      <div id="avisos" class="avisos" role="status" aria-live="polite"></div>
+
+      <section id="resumen" class="seccion" aria-labelledby="titulo-resumen">
+        <div class="seccion__cabecera">
+          <h2 id="titulo-resumen" class="seccion__titulo">Resumen general</h2>
+          <p class="seccion__nota">Valores vigentes leídos de las vistas de indicadores de PostgreSQL.</p>
+        </div>
+        <div id="kpis" class="kpis" aria-busy="true"></div>
+      </section>
+
+      <section id="cumplimiento" class="seccion" aria-labelledby="titulo-cumplimiento">
+        <div class="seccion__cabecera">
+          <h2 id="titulo-cumplimiento" class="seccion__titulo">Cumplimiento de plazos</h2>
+          <p class="seccion__nota">Porcentaje calculado sobre las solicitudes respondidas, no sobre el total registrado.</p>
+        </div>
+        <div class="rejilla rejilla--2">
+          <article class="tarjeta">
+            <h3 class="tarjeta__titulo">Respondidas a tiempo y fuera del plazo</h3>
+            <div id="dona-contenedor" class="dona">
+              <div class="dona__lienzo">
+                <canvas id="grafico-cumplimiento" role="img" aria-label="Gráfico de cumplimiento de plazos"></canvas>
+                <div class="dona__centro" aria-hidden="true">
+                  <span id="dona-porcentaje" class="dona__valor">—</span>
+                  <span class="dona__rotulo">a tiempo</span>
+                </div>
+              </div>
+              <ul id="dona-leyenda" class="leyenda"></ul>
+            </div>
+            <p id="dona-vacia" class="estado-vacio" hidden>Aún no hay solicitudes respondidas: el cumplimiento no se puede calcular.</p>
+          </article>
+          <article class="tarjeta">
+            <h3 class="tarjeta__titulo">Detalle del cumplimiento</h3>
+            <dl id="detalle-cumplimiento" class="detalle"></dl>
+            <p class="tarjeta__nota">Una solicitud se responde a tiempo cuando su fecha de respuesta no supera la fecha límite legal, calculada en días hábiles con el calendario de festivos de la base de datos.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="tipos" class="seccion" aria-labelledby="titulo-tipos">
+        <div class="seccion__cabecera">
+          <h2 id="titulo-tipos" class="seccion__titulo">PQRS por tipo</h2>
+          <p class="seccion__nota">Cantidad de solicitudes por tipo y su porcentaje respecto al total. Escala lineal desde cero.</p>
+        </div>
+        <article class="tarjeta">
+          <div class="lienzo lienzo--barras"><canvas id="grafico-tipos" role="img" aria-label="Gráfico de PQRS por tipo"></canvas></div>
+          <details class="datos-tabla">
+            <summary>Ver datos en tabla</summary>
+            <div class="tabla-desplazable">
+              <table class="tabla" id="tabla-tipos">
+                <caption class="visualmente-oculto">PQRS por tipo</caption>
+                <thead><tr><th scope="col">Tipo</th><th scope="col" class="num">Total</th><th scope="col" class="num">% del total</th><th scope="col" class="num">Respondidas</th><th scope="col" class="num">Vencidas</th><th scope="col" class="num">Promedio (días hábiles)</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <section id="dependencias" class="seccion" aria-labelledby="titulo-dependencias">
+        <div class="seccion__cabecera">
+          <h2 id="titulo-dependencias" class="seccion__titulo">PQRS por dependencia</h2>
+          <p class="seccion__nota">Las vencidas forman parte de las abiertas. Las barras apiladas usan categorías excluyentes: respondidas, abiertas no vencidas y abiertas vencidas.</p>
+        </div>
+        <div class="rejilla rejilla--2">
+          <article class="tarjeta">
+            <h3 class="tarjeta__titulo">Estado de las solicitudes por dependencia</h3>
+            <div class="lienzo lienzo--barras"><canvas id="grafico-dependencias" role="img" aria-label="Gráfico de PQRS por dependencia"></canvas></div>
+          </article>
+          <article class="tarjeta">
+            <h3 class="tarjeta__titulo">Cumplimiento por dependencia</h3>
+            <div class="lienzo lienzo--barras"><canvas id="grafico-cumplimiento-dependencias" role="img" aria-label="Gráfico de cumplimiento por dependencia"></canvas></div>
+            <ul class="leyenda leyenda--fila" aria-label="Criterio visual">
+              <li><span class="muestra muestra--bien" aria-hidden="true"></span>80 % o más</li>
+              <li><span class="muestra muestra--aviso" aria-hidden="true"></span>50 % a 79,9 %</li>
+              <li><span class="muestra muestra--riesgo" aria-hidden="true"></span>Menos de 50 %</li>
+            </ul>
+            <p class="tarjeta__nota">Escala fija de 0 a 100 %. Los colores son un criterio de presentación. «Sin respondidas» indica que no hay información suficiente, que es distinto de 0 %.</p>
+          </article>
+        </div>
+        <article class="tarjeta">
+          <h3 class="tarjeta__titulo">Detalle por dependencia</h3>
+          <div class="tabla-desplazable">
+            <table class="tabla" id="tabla-dependencias">
+              <caption class="visualmente-oculto">Detalle de PQRS por dependencia</caption>
+              <thead><tr><th scope="col">Dependencia</th><th scope="col" class="num">Total</th><th scope="col" class="num">Respondidas</th><th scope="col" class="num">Abiertas</th><th scope="col" class="num">Vencidas</th><th scope="col" class="num">Por vencer (3 días)</th><th scope="col" class="num">Cumplimiento</th><th scope="col" class="num">Promedio (días hábiles)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="vencidas" class="seccion" aria-labelledby="titulo-vencidas">
+        <div class="seccion__cabecera">
+          <h2 id="titulo-vencidas" class="seccion__titulo">Solicitudes vencidas</h2>
+          <p class="seccion__nota" id="vencidas-resumen">Solicitudes abiertas cuya fecha límite ya pasó, de mayor a menor mora.</p>
+        </div>
+        <article class="tarjeta">
+          <div class="controles">
+            <label class="campo">
+              <span class="campo__rotulo">Buscar por radicado</span>
+              <span class="campo__control">
+                <svg class="icono icono--peq" aria-hidden="true"><use href="#i-buscar"/></svg>
+                <input id="buscar-radicado" type="search" inputmode="search" autocomplete="off" spellcheck="false" maxlength="20" placeholder="PQRS-2026-0001">
+              </span>
+            </label>
+            <label class="campo">
+              <span class="campo__rotulo">Dependencia</span>
+              <select id="filtro-dependencia"><option value="">Todas</option></select>
+            </label>
+            <p id="vencidas-contador" class="controles__contador" aria-live="polite"></p>
+          </div>
+          <div class="tabla-desplazable">
+            <table class="tabla tabla--ordenable" id="tabla-vencidas">
+              <caption class="visualmente-oculto">Solicitudes vencidas. Use los botones de las columnas para ordenar.</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-columna="radicado"><button type="button" class="orden">Radicado</button></th>
+                  <th scope="col" data-columna="dependencia"><button type="button" class="orden">Dependencia</button></th>
+                  <th scope="col" data-columna="tipo"><button type="button" class="orden">Tipo de solicitud</button></th>
+                  <th scope="col" data-columna="fecha_limite"><button type="button" class="orden">Fecha límite</button></th>
+                  <th scope="col" data-columna="dias_habiles_de_mora" class="num" aria-sort="descending"><button type="button" class="orden">Días hábiles de mora</button></th>
+                  <th scope="col">Nivel de atención</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="vencidas-vacia" class="estado-vacio" hidden>No hay solicitudes vencidas con los filtros actuales.</p>
+          <nav class="paginacion" id="paginacion-vencidas" aria-label="Paginación de solicitudes vencidas" hidden>
+            <button type="button" class="boton" data-pagina="anterior">Anterior</button>
+            <span class="paginacion__estado" aria-live="polite"></span>
+            <button type="button" class="boton" data-pagina="siguiente">Siguiente</button>
+          </nav>
+          <p class="tarjeta__nota">Nivel de atención: criterio visual de presentación según los días hábiles de mora (0 a 1, 2 a 4, 5 o más). No reclasifica la prioridad oficial de la solicitud. Una solicitud con 0 días hábiles de mora ya está vencida: su fecha límite pasó, pero todavía no ha transcurrido un día hábil adicional.</p>
+        </article>
+      </section>
+
+      <section id="integracion" class="seccion" aria-labelledby="titulo-integracion">
+        <div class="seccion__cabecera">
+          <h2 id="titulo-integracion" class="seccion__titulo">Estado de integración MCP</h2>
+          <p class="seccion__nota">El navegador no accede a PostgreSQL: el backend web invoca una herramienta MCP de solo lectura por STDIO y el servidor MCP consulta las vistas.</p>
+        </div>
+        <div class="rejilla rejilla--2">
+          <article class="tarjeta">
+            <h3 class="tarjeta__titulo">Diagnóstico de la sesión</h3>
+            <dl id="panel-mcp" class="detalle detalle--mcp"></dl>
+            <div class="verificacion">
+              <button id="btn-verificar" class="boton boton--primario" type="button">
+                <svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg><span>Verificar conexión MCP</span>
+              </button>
+              <p id="resultado-verificacion" class="verificacion__resultado" role="status" aria-live="polite"></p>
+            </div>
+          </article>
+          <article class="tarjeta">
+            <h3 class="tarjeta__titulo">Flujo de comunicación</h3>
+            <svg class="flujo" viewBox="0 0 320 380" role="img" aria-label="Flujo: navegador, backend Node.js, cliente MCP por STDIO, servidor MCP de solo lectura y Supabase PostgreSQL">
+              <defs><marker id="flujo-flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="flujo__punta" d="M0 0L10 5L0 10z"/></marker></defs>
+              <g class="flujo__caja"><rect x="40" y="8" width="240" height="48" rx="8"/><text x="160" y="30">Navegador web</text><text class="flujo__sub" x="160" y="46">HTML, CSS, JavaScript</text></g>
+              <path class="flujo__linea" d="M160 56v26" marker-end="url(#flujo-flecha)"/><text class="flujo__etiqueta" x="170" y="74">HTTP / JSON</text>
+              <g class="flujo__caja flujo__caja--nuevo"><rect x="40" y="86" width="240" height="56" rx="8"/><text x="160" y="108">Backend Node.js</text><text class="flujo__sub" x="160" y="126">API REST · cliente MCP</text></g>
+              <path class="flujo__linea" d="M160 142v26" marker-end="url(#flujo-flecha)"/><text class="flujo__etiqueta" x="170" y="160">STDIO / JSON-RPC</text>
+              <g class="flujo__caja flujo__caja--nuevo"><rect x="40" y="172" width="240" height="56" rx="8"/><text x="160" y="194">Servidor MCP</text><text class="flujo__sub" x="160" y="212">perfil de solo lectura</text></g>
+              <path class="flujo__linea" d="M160 228v26" marker-end="url(#flujo-flecha)"/><text class="flujo__etiqueta" x="170" y="246">PostgreSQL / TLS</text>
+              <g class="flujo__caja"><rect x="40" y="258" width="240" height="56" rx="8"/><text x="160" y="280">Supabase PostgreSQL</text><text class="flujo__sub" x="160" y="298">vistas de indicadores</text></g>
+              <text class="flujo__nota" x="160" y="344">Claude Desktop y n8n mantienen</text>
+              <text class="flujo__nota" x="160" y="362">sus conexiones sin cambios.</text>
+            </svg>
+          </article>
+        </div>
+      </section>
+
+      <footer class="pie">
+        <p><svg class="icono icono--peq" aria-hidden="true"><use href="#i-escudo"/></svg>Alcaldía de Villa Esperanza (entidad ficticia, escenario académico) · Seminario de Actualización 2026-2 · Caso 3</p>
+        <p>Powered by Model Context Protocol (MCP) · Gráficos: Chart.js (licencia MIT, servido localmente)</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

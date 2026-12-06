@@ -1,0 +1,71 @@
+/* =====================================================================
+   Dashboard PQRS Villa Esperanza - diseno de impresion / PDF.
+
+   app.js agrega el atributo data-impresion en el evento beforeprint y
+   redibuja los graficos. Por eso las reglas se escriben sobre ese
+   atributo: el diseno de papel (703 px, el ancho util de una hoja A4 con
+   12 mm de margen) se aplica ANTES de que Chart.js mida los lienzos, y
+   los graficos se imprimen sin deformarse. La paleta de papel esta en
+   estilos.css (html[data-impresion]). El bloque @media print final oculta
+   los controles aunque el navegador no emita beforeprint.
+   ===================================================================== */
+
+@page { size: A4; margin: 14mm 12mm; }
+
+html[data-impresion] body { width: 703px; margin: 0 auto; background: #fff; color: #111a2e; font-size: 13px; }
+
+html[data-impresion] .saltar,
+html[data-impresion] .navegacion,
+html[data-impresion] .encabezado__acciones,
+html[data-impresion] .controles,
+html[data-impresion] .paginacion,
+html[data-impresion] .verificacion,
+html[data-impresion] .datos-tabla summary,
+html[data-impresion] .avisos .aviso--info,
+html[data-impresion] .orden::after { display: none !important; }
+
+html[data-impresion] .solo-impresion { display: block; }
+html[data-impresion] .impresion-encabezado { font-size: 11px; color: #3f4d65; border-bottom: 1px solid #cfd7e3; padding-bottom: 4px; }
+
+html[data-impresion] .encabezado {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "marca" "estado" "mcp";
+  background: #fff;
+  border-bottom: 2px solid #0d2350;
+  padding: 0 0 8px;
+}
+html[data-impresion] .disposicion { display: block; }
+html[data-impresion] .contenido { padding: 8px 0 0; gap: 14px; }
+
+html[data-impresion] .datos-tabla,
+html[data-impresion] .datos-tabla > * { display: block; }
+
+html[data-impresion] .tarjeta,
+html[data-impresion] .kpi,
+html[data-impresion] .tabla tr { break-inside: avoid; page-break-inside: avoid; }
+html[data-impresion] .seccion__cabecera { break-after: avoid; page-break-after: avoid; }
+html[data-impresion] #vencidas,
+html[data-impresion] #integracion { break-before: page; page-break-before: always; }
+
+html[data-impresion] .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+html[data-impresion] .kpi { padding: 8px 10px; }
+html[data-impresion] .kpi__valor { font-size: 20px; }
+html[data-impresion] .rejilla--2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+html[data-impresion] .dona { grid-template-columns: minmax(0, 1fr); }
+html[data-impresion] .lienzo--barras { height: 230px; }
+html[data-impresion] .dona__lienzo { height: 190px; }
+html[data-impresion] .tabla-desplazable { overflow: visible; }
+html[data-impresion] .encabezado__estado { justify-content: flex-start; }
+html[data-impresion] .actualizacion { align-items: flex-start; }
+html[data-impresion] .tabla { font-size: 11px; }
+html[data-impresion] .tabla th,
+html[data-impresion] .tabla td { padding: 4px 6px; white-space: normal; }
+html[data-impresion] .tabla .radicado { white-space: nowrap; }
+html[data-impresion] .detalle { grid-template-columns: 46% minmax(0, 1fr); }
+html[data-impresion] .tarjeta { box-shadow: none; }
+html[data-impresion] a { color: inherit; text-decoration: none; }
+
+@media print {
+  .saltar, .navegacion, .encabezado__acciones, .controles, .paginacion, .verificacion { display: none !important; }
+  body { background: #fff; }
+}

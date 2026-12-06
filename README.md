@@ -414,3 +414,206 @@ Etapas pendientes:
 - Presentacion del tablero de indicadores.
 - Consolidacion de las evidencias y documentacion final.
 - Pruebas finales y preparacion de la sustentacion.
+
+---
+
+## 21. Dashboard web institucional integrado mediante MCP
+
+Como ampliacion del sistema de gestion de PQRS, se implemento
+un dashboard web institucional que permite visualizar los
+indicadores administrativos almacenados en Supabase.
+
+El dashboard obtiene informacion real de PostgreSQL mediante
+Model Context Protocol (MCP), sin utilizar datos simulados
+durante su funcionamiento normal.
+
+### 21.1. Arquitectura
+
+```text
+Navegador web (HTML, CSS, JavaScript, Chart.js)
+                 |
+              HTTP / JSON
+                 |
+Backend Node.js - API REST y cliente MCP
+                 |
+            STDIO / JSON-RPC
+                 |
+Servidor MCP especializado de solo lectura
+                 |
+            PostgreSQL / TLS
+                 |
+Supabase - rol dashboard_lector
+                 |
+Funcion fn_dashboard_pqrs()
+                 |
+Vistas de indicadores
+```
+
+El dashboard no requiere Claude Desktop para funcionar.
+El cliente MCP esta integrado directamente en el backend web.
+
+El servidor MCP administrativo original conserva sus siete
+herramientas y su configuracion independiente.
+
+### 21.2. Componentes incorporados
+
+- dashboard/: interfaz web, backend, cliente MCP y pruebas.
+- mcp/conexion.js: configuracion de conexiones.
+- mcp/servidor-dashboard.js: servidor MCP especializado.
+- mcp/herramienta-dashboard.js: herramienta de indicadores.
+- mcp/probar-dashboard.js: pruebas del perfil de solo lectura.
+- datos/08-dashboard-lector.sql: migracion de seguridad.
+
+### 21.3. Indicadores disponibles
+
+- Total de solicitudes registradas.
+- Solicitudes respondidas y abiertas.
+- Solicitudes vencidas y proximas a vencer.
+- Porcentaje de cumplimiento de plazos.
+- Tiempo promedio de respuesta en dias habiles.
+- Solicitudes anonimas y escaladas.
+- Distribucion de solicitudes por tipo.
+- Distribucion y cumplimiento por dependencia.
+- Detalle de solicitudes vencidas.
+- Estado de la integracion MCP.
+
+### 21.4. Funcionalidades de la interfaz
+
+- Tarjetas de indicadores administrativos.
+- Graficos interactivos mediante Chart.js.
+- Filtros por dependencia y radicado.
+- Ordenamiento de solicitudes vencidas.
+- Actualizacion manual y automatica.
+- Exportacion CSV.
+- Opcion de impresion de reportes.
+- Tema claro y oscuro.
+- Diagnostico de la conexion MCP.
+
+### 21.5. Seguridad del dashboard
+
+El servidor MCP especializado expone exclusivamente
+la herramienta obtener_dashboard_pqrs.
+
+La conexion utiliza una credencial PostgreSQL independiente,
+correspondiente al rol dashboard_lector.
+
+Las pruebas realizadas comprobaron:
+
+- Conexion TLS cifrada y certificado verificado.
+- Ausencia de herramientas MCP de escritura.
+- Denegacion de lectura directa de las tablas y vistas PQRS.
+- Transacciones de solo lectura.
+- Acceso controlado mediante fn_dashboard_pqrs().
+- Validacion de las estructuras devueltas por MCP.
+- Exclusión de campos personales no autorizados.
+- Validacion de Host y Origin.
+- Restriccion de los metodos HTTP.
+- Proteccion contra recorrido de directorios.
+- Politica de seguridad de contenido (CSP).
+- Limitacion de solicitudes.
+- Proteccion contra inyeccion de formulas en CSV.
+
+El servidor web escucha exclusivamente en 127.0.0.1.
+
+La credencial DASHBOARD_DATABASE_URL debe almacenarse
+unicamente en el archivo .env privado.
+
+### 21.6. Instalacion y ejecucion
+
+La migracion datos/08-dashboard-lector.sql debe aplicarse
+en una instalacion nueva, despues de las migraciones anteriores.
+
+La activacion del acceso del rol dashboard_lector y la
+configuracion de su contrasena se realizan por separado.
+No se deben almacenar contrasenas en las migraciones SQL.
+
+En una base donde la migracion ya fue aplicada correctamente,
+no debe ejecutarse nuevamente sin revisar su estado.
+
+Desde PowerShell 7:
+
+```powershell
+Set-Location "D:\pqrs-villa-esperanza\mcp"
+npm ci
+
+Set-Location "D:\pqrs-villa-esperanza\dashboard"
+npm ci
+npm start
+```
+
+Abrir directamente en el navegador:
+
+```text
+http://127.0.0.1:8080
+```
+
+Para detener el servidor web, utilizar Ctrl+C en la terminal.
+
+Consultar dashboard/README.md para conocer los requisitos
+y detalles adicionales de la implementacion.
+
+### 21.7. Pruebas verificadas
+
+Resultados registrados el 6 de diciembre de 2026:
+
+| Grupo de pruebas | Superadas | Fallidas |
+| --- | ---: | ---: |
+| MCP especializado, incluyendo PostgreSQL | 30 | 0 |
+| Backend, cliente MCP, interfaz y seguridad | 43 | 0 |
+| Integracion real de extremo a extremo | 7 | 0 |
+| Total | 80 | 0 |
+
+Adicionalmente, se verifico de manera independiente el cliente
+MCP y se realizaron comprobaciones manuales en el navegador.
+
+### 21.8. Resultados observados
+
+Datos obtenidos el 6 de diciembre de 2026:
+
+| Indicador | Resultado |
+| --- | ---: |
+| Total de PQRS | 37 |
+| Respondidas | 13 |
+| Abiertas | 24 |
+| Vencidas | 8 |
+| Proximas a vencer | 5 |
+| Respondidas dentro del plazo | 7 |
+| Respondidas fuera del plazo | 6 |
+| Cumplimiento | 53,8 % |
+| Promedio de respuesta | 14,1 dias habiles |
+| Anonimas | 4 |
+| Escaladas | 9 |
+
+Estos valores corresponden a una observacion del sistema,
+no a constantes programadas en el dashboard.
+
+### 21.9. Incidencias y soluciones
+
+- La primera version de la migracion 08 produjo el error
+  PostgreSQL 42809 durante la comprobacion de secuencias.
+  Se corrigio la migracion y se verifico su aplicacion.
+
+- La prueba SET ROLE desde el editor SQL produjo el error
+  42501. La validacion se completo mediante una conexion
+  PostgreSQL independiente con el rol dashboard_lector.
+
+- El acceso inicial desde un enlace externo produjo HTTP 403.
+  El acceso directo mediante 127.0.0.1:8080 fue satisfactorio.
+  No se determino la condicion exacta del rechazo y no se
+  desactivaron las protecciones de seguridad.
+
+### 21.10. Limitaciones
+
+El dashboard es un prototipo academico de ejecucion local.
+
+No constituye un portal publico de produccion ni incluye
+un sistema completo de autenticacion institucional.
+
+Las pruebas de seguridad realizadas no sustituyen una
+auditoria integral de ciberseguridad.
+
+La informacion presentada se obtiene mediante consultas
+reales, con almacenamiento temporal en cache y mecanismos
+de actualizacion. No representa una transmision continua
+de eventos mediante WebSockets.
+
