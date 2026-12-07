@@ -3,6 +3,13 @@
 **Alcaldía de Villa Esperanza · Seminario de Actualización 2026-2**\
 **Corte de validación:** 4 de diciembre de 2026. Los dos workflows originales se probaron manualmente y todavía no están publicados.
 
+> **Actualización del 7 de diciembre de 2026.** El workflow 1 está publicado con el agente **Google Gemini 3.5 Flash Lite**
+> (`models/gemini-3.5-flash-lite`, credencial `Google Gemini(PaLM) Api account` en n8n) y tres herramientas
+> (`consultar_tipos_pqrs`, `consultar_dependencias`, `evaluar_escalamiento`), en lugar del nodo Groq que describe este
+> documento. Tiene 19 nodos, Retry On Fail desactivado y la bitácora registra el modelo Gemini. Las secciones sobre Groq
+> se conservan como historial. Configuración y pruebas vigentes: `agente/prompt-sistema.md` y `agente/pruebas-agente-gemini.md`.
+> El workflow 2 (alertas) no cambió.
+
 Dos flujos. El primero recibe y radica; el segundo avisa antes de que venza el plazo.
 
 | Archivo | Que hace | Disparador |

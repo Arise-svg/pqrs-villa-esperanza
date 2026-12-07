@@ -31,7 +31,7 @@ El alcance se refiere a las herramientas implementadas, no a todas las capacidad
 | Capa | Control implementado |
 |---|---|
 | Entrada del formulario | Normalización, validación de campos y descarte de identificadores estructurados en radicaciones anónimas. |
-| Agente Groq | Instrucciones de clasificación; salida estructurada y escalamiento cuando detecta instrucciones dirigidas al sistema. |
+| Agente (Gemini 3.5 Flash Lite desde el 07/12/2026; antes Groq) | Instrucciones de clasificación; tres herramientas de solo lectura sin acceso a la base y con entrada fija (`catalogo` o `reglas`); salida JSON validada por código y escalamiento cuando detecta instrucciones dirigidas al sistema. |
 | Código n8n | Validación de salida y consultas parametrizadas. |
 | MCP administrativo | Esquemas Zod, consultas fijas y transacciones en las operaciones de escritura. |
 | PostgreSQL | Restricciones, claves foráneas, disparadores, unicidad de respuesta y RLS activada en las nueve tablas del proyecto. Las vistas tienen `security_invoker`; el acceso directo de roles públicos fue restringido. |
@@ -46,7 +46,7 @@ La RLS no equivale a autorización por dependencia: la conexión administrativa 
 |---|---|---|
 | Conexión administrativa PostgreSQL | `.env` privado, `DATABASE_URL`; credencial PostgreSQL de n8n | No publicar valores reales ni exportaciones descifradas. |
 | Conexión del dashboard | `.env` privado, `DASHBOARD_DATABASE_URL` | Rol independiente; plantilla `.env.ejemplo` sin valor real. |
-| Clave Groq | `.env` privado y/o credencial de n8n según componente | No publicar claves ni volcados de credenciales. |
+| Clave Gemini (y la clave Groq histórica) | Credencial almacenada en n8n (`Google Gemini(PaLM) Api account`); no está en el `.env` ni en el repositorio | No publicar claves ni volcados de credenciales. |
 | Contraseña de aplicación SMTP | `.env` privado y/o credencial SMTP de n8n | No publicar valores reales. |
 
 El séptimo commit se preparó tras comprobar 45 archivos frente a 15 valores privados, sin coincidencias. El archivo `.env` y las carpetas `node_modules` consultadas no figuraban en el índice de Git. Esto no constituye una auditoría completa de secretos históricos. La comprobación específica del historial corresponde al paso 43.

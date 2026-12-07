@@ -1,93 +1,213 @@
 # Sistema de gestion de PQRS - Alcaldia de Villa Esperanza
 
-Proyecto final del Seminario de Actualizacion 2026-2.
+Proyecto final del Seminario de Actualizacion 2026-2, Ingenieria de Sistemas.
+Caso 3: Oficina de PQRS de la Alcaldia de Villa Esperanza. Escenario academico con datos ficticios.
 
-## 1. Descripcion del proyecto
+## 1. El caso
 
-Sistema orientado a la recepcion, clasificacion, radicacion,
-seguimiento y gestion de peticiones, quejas, reclamos,
-sugerencias y otras solicitudes ciudadanas.
+La Alcaldia de Villa Esperanza recibe unas 40 PQRS diarias (peticiones, quejas, reclamos, sugerencias,
+denuncias, solicitudes de informacion y consultas) por correo, ventanilla y redes sociales. Se leen y
+reparten a mano entre seis dependencias, y muchas se responden despues del plazo legal en dias habiles,
+lo que genera tutelas y sanciones. Con los datos de prueba del proyecto, **solo el 53,8 % de las PQRS
+respondidas se respondio a tiempo** (7 de 13), con un promedio de 14,1 dias habiles.
 
-El proyecto integra automatizacion de procesos, inteligencia
-artificial, una base de datos relacional y herramientas MCP
-para consultar y gestionar solicitudes mediante lenguaje natural.
+El sistema automatiza la recepcion, la clasificacion con un agente de inteligencia artificial, la
+radicacion con fecha limite calculada en dias habiles con festivos de Colombia, la notificacion a la
+dependencia, las alertas de vencimiento y la consulta y gestion en lenguaje natural mediante un servidor
+MCP propio.
 
-La Alcaldia de Villa Esperanza corresponde a un escenario
-academico con datos de prueba.
+## 2. Integrante y rol
 
-## 2. Objetivos
-
-- Automatizar la recepcion y clasificacion de PQRS.
-- Calcular los plazos de respuesta en dias habiles.
-- Notificar a las dependencias responsables.
-- Identificar solicitudes proximas a vencer.
-- Consultar y gestionar solicitudes mediante herramientas MCP.
-- Proteger la integridad de los registros y minimizar la
-  exposicion de datos personales.
-- Presentar indicadores para apoyar la gestion administrativa.
-
-## 3. Tecnologias utilizadas
-
-| Tecnologia | Funcion |
+| Integrante | Rol |
 |---|---|
-| Supabase PostgreSQL | Almacenamiento y gestion de datos |
-| n8n | Automatizacion de procesos |
-| Docker | Ejecucion aislada de n8n |
-| Groq Cloud | Clasificacion de solicitudes mediante IA |
-| openai/gpt-oss-120b | Modelo utilizado por el agente |
-| Node.js | Ejecucion del servidor MCP |
-| JavaScript | Implementacion de la logica |
-| Zod | Validacion de parametros |
-| Model Context Protocol | Integracion de herramientas |
-| MCP Inspector | Pruebas manuales del protocolo |
-| Claude Desktop | Interaccion mediante lenguaje natural |
-| SMTP | Notificaciones por correo electronico |
-| Git y GitHub | Control de versiones |
+| Alejandro Ariza Millan | Proyecto individual. Asumio las cuatro responsabilidades del enunciado: integracion y automatizacion (n8n), agente de IA, servidor MCP, y datos y documentacion |
 
-## 4. Arquitectura del sistema
+## 3. Arquitectura
 
-```mermaid
-flowchart TD
-    A[Ciudadano] --> B[Formulario n8n]
-    B --> C[Validacion de datos]
-    C --> D[Agente IA Groq Cloud]
-    D --> E[Validacion de salida]
-    E --> F[(Supabase PostgreSQL)]
-    E --> G[Notificaciones SMTP]
-    H[Workflow de alertas] --> F
-    H --> G
-    I[Claude Desktop] --> J[Servidor MCP]
-    K[MCP Inspector] --> J
-    J --> F
-```
+![Arquitectura del sistema PQRS](documentacion/arquitectura-pqrs.png)
 
-## 5. Estructura del repositorio
+Fuente editable: [documentacion/diagramas/drawio/07-arquitectura-tecnologica.drawio](documentacion/diagramas/drawio/07-arquitectura-tecnologica.drawio).
+Los diez diagramas del proyecto (AS-IS, cuello de botella, Verbo TO-BE, TO-BE, radicacion, alertas,
+arquitectura, seguridad, indicadores y comparacion) estan en [documentacion/diagramas/](documentacion/diagramas/LEEME.md),
+con el [informe tecnico](documentacion/informe-tecnico-pqrs.pdf) y la [presentacion navegable](documentacion/presentacion-diagramas.html).
 
-| Carpeta | Contenido |
+**Recorrido de una solicitud.**
+
+1. El ciudadano llena el formulario de n8n. El nodo `Validar datos` aplica las reglas de entrada: si algo
+   es invalido responde con la lista de errores y no llama al modelo; si la radicacion es anonima descarta
+   nombre, documento, correo y telefono.
+2. El agente clasificador (Google Gemini 3.5 Flash Lite, temperatura 0) consulta tres herramientas
+   (catalogo de tipos, competencias de las dependencias y reglas de escalamiento) y devuelve un JSON con
+   tipo, dependencia, prioridad, confianza, escalamiento y motivo.
+3. El nodo `Validar salida del agente` verifica ese JSON con codigo, confirma las tres herramientas y
+   escala a revision humana los casos anonimos, sensibles, con baja confianza o con fallos.
+4. PostgreSQL (Supabase) inserta la PQRS. Un disparador asigna el radicado con una secuencia, el plazo
+   legal y la fecha limite en dias habiles, y anula los datos personales si es anonima. Se guarda la
+   bitacora del agente.
+5. n8n envia el acuse al ciudadano (si dio correo) y la notificacion a la dependencia, y muestra el
+   radicado en pantalla.
+6. Un segundo workflow corre de lunes a viernes a las 7:00 y avisa a cada dependencia de las PQRS que
+   vencen en tres dias habiles o menos.
+7. Un funcionario consulta y gestiona las PQRS en lenguaje natural desde Claude Desktop mediante el
+   servidor MCP administrativo (7 herramientas). El dashboard muestra los indicadores mediante un segundo
+   servidor MCP de solo lectura.
+
+| Pieza del enunciado | Implementacion | Carpeta |
+|---|---|---|
+| 1. Canal de entrada y automatizacion | n8n 2.45.7 en Docker: workflow de radicacion (19 nodos) y de alertas (8 nodos) | `automatizacion/` |
+| 2. Agente de IA | Gemini 3.5 Flash Lite, 3 herramientas, salida JSON validada por codigo, escalamiento y bitacora | `agente/` |
+| 3. Base de datos compartida | Supabase PostgreSQL: 9 tablas, disparadores, calendario de dias habiles, vistas de indicadores | `datos/`, `comun/` |
+| 4. Servidor MCP | Node.js, SDK oficial, Zod, 7 herramientas (4 de consulta, 3 de escritura) | `mcp/` |
+| 5. Indicadores y seguridad | Dashboard local con MCP de solo lectura; matriz de exposicion y prueba de inyeccion | `dashboard/`, `seguridad/` |
+
+## 4. Instalacion y ejecucion
+
+Resumen. El detalle de cada paso esta en el anexo tecnico y en
+[automatizacion/README.md](automatizacion/README.md) y [dashboard/README.md](dashboard/README.md).
+
+**Requisitos:** Git, Node.js 22 o superior, Docker Desktop, un proyecto Supabase (plan Free), una clave
+de Google Gemini, una cuenta Gmail con contrasena de aplicacion y Claude Desktop.
+
+1. **Configuracion privada.** Copiar `.env.ejemplo` a `.env` y completar las variables. El `.env` esta
+   excluido de Git. La clave de Gemini no va en el `.env`: se guarda como credencial en n8n.
+2. **Base de datos.** En el SQL Editor de Supabase ejecutar, en orden: `01-esquema.sql`,
+   `01b-activar-rls.sql`, `02-festivos-calendario.sql`, `03-datos-prueba.sql`, `04-indicadores.sql`,
+   `06-correcciones-zona-horaria.sql`, `07-unicidad-respuestas.sql` y `08-dashboard-lector.sql`.
+   `05-refrescar-fechas.sql` es solo para datos de prueba; ver la advertencia de la seccion 10.
+3. **Dias habiles en JavaScript.** Desde la raiz: `node comun/probar-dias-habiles.js` (19 pruebas).
+4. **n8n.**
+   ```powershell
+   docker compose --env-file .env -f .\automatizacion\compose.yaml up -d
+   ```
+   Abrir http://localhost:5679. Crear las credenciales Postgres (SSL Require, CA de
+   `automatizacion/pki`), Google Gemini y SMTP. Importar `automatizacion/01-radicacion-pqrs.json` y
+   `02-alerta-vencimiento.json`, asignar las credenciales y publicar ambos workflows.
+5. **Formulario (Production URL local):** http://localhost:5679/form/fdcc8890-b786-4703-a350-83e3e459b116
+   (solo accesible en el equipo donde corre n8n).
+6. **Servidor MCP.**
+   ```powershell
+   Set-Location mcp
+   npm ci
+   npm run probar        # 20 pruebas de solo lectura
+   npm run inspector     # MCP Inspector
+   node verificar-entrega.mjs   # comprobacion de solo lectura de los criterios de aceptacion
+   ```
+7. **Claude Desktop.** Agregar el servidor en `claude_desktop_config.json` con rutas absolutas y reiniciar
+   la aplicacion por completo:
+   ```json
+   {
+     "mcpServers": {
+       "pqrs-villa-esperanza": {
+         "command": "C:\\Program Files\\nodejs\\node.exe",
+         "args": ["D:\\RUTA\\pqrs-villa-esperanza\\mcp\\servidor.js"]
+       }
+     }
+   }
+   ```
+8. **Dashboard.**
+   ```powershell
+   Set-Location dashboard
+   npm ci
+   npm test
+   npm start             # http://127.0.0.1:8080
+   ```
+
+## 5. Bitacora de uso de IA
+
+El enunciado permite usar IA si queda registrada y si el autor puede explicar cada linea del codigo. La
+bitacora completa, con herramienta, tarea, resultado y revision humana, esta en
+[documentacion/bitacora-ia.md](documentacion/bitacora-ia.md). Resumen:
+
+| Herramienta | Uso | Revision humana |
+|---|---|---|
+| Materiales de la guia del docente | Base de los SQL, workflows y servidor MCP | Instalacion paso a paso, pruebas y correcciones documentadas en la guia acumulativa |
+| ChatGPT | Guia acumulativa (v1 a v26), diagnostico de errores (TLS, SMTP, zona horaria, configuracion de Claude Desktop), dashboard | Cada comando se ejecuto y verifico en el equipo; los resultados reales reemplazaron a los esperados |
+| Claude (Claude Desktop y claude.ai) | Analisis de arquitectura y diagramas, pruebas del agente con Gemini, integracion en n8n, documentacion final | Pruebas con datos ficticios, verificacion en Supabase y n8n, autorizacion explicita antes de publicar |
+| Google Gemini 3.5 Flash Lite | Componente del sistema (agente clasificador), no herramienta de desarrollo | Salida validada por codigo en cada solicitud |
+
+## 6. Decisiones de interpretacion
+
+| Decision | Criterio |
 |---|---|
-| agente/ | Componentes relacionados con el agente de IA |
-| automatizacion/ | Workflows n8n y configuracion Docker |
-| comun/ | Logica compartida y pruebas |
-| datos/ | Esquema, datos de prueba y migraciones SQL |
-| mcp/ | Servidor MCP y pruebas |
-| seguridad/ | Componentes de seguridad del proyecto |
+| El conteo de dias habiles empieza el dia siguiente a la radicacion | Una PQRS radicada un viernes empieza a contar el lunes habil siguiente |
+| `consulta` es el septimo tipo valido, con 30 dias habiles | El enunciado lo menciona como tipo de solicitud; ante la duda entre consulta e informacion se elige informacion |
+| Los festivos se calculan con la Ley 51 de 1983 (ley Emiliani), no se copian de una lista | Reyes 2026 cae el 12 de enero; el calendario se genera para cualquier ano |
+| La fecha limite la calcula PostgreSQL, no el agente | Un modelo no es determinista ni auditable |
+| El anonimato se protege en dos capas: `Validar datos` y la restriccion `chk_anonimato` de la base | Aunque se elimine un nodo, la base rechaza la fila |
+| Modelo final: Gemini 3.5 Flash Lite en lugar de Groq `openai/gpt-oss-120b` | Groq dio errores 429 recurrentes; Ollama local fue inconsistente. Ver `agente/prompt-sistema.md` |
+| Indicadores: tablero propio (dashboard) ademas del reporte de Supabase | El enunciado pide un reporte o tablero sencillo; el dashboard es una ampliacion |
 
-## 6. Configuracion inicial
+Detalle del modelo de datos: [datos/modelo-de-datos.md](datos/modelo-de-datos.md).
 
-### Requisitos
+## 7. Criterios de aceptacion y estado verificado (7 de diciembre de 2026)
+
+| Criterio | Resultado | Evidencia |
+|---|---|---|
+| 1. Una PQRS radicada un viernes calcula la fecha limite en dias habiles, saltando festivos | Aprobado: 5 casos de la funcion SQL y 5 PQRS reales radicadas en viernes coinciden con el recalculo; 19/19 pruebas JavaScript | [documentacion/verificacion-final.md](documentacion/verificacion-final.md) |
+| 2. "Hay un hueco enorme en la calle 5 frente al colegio" queda como queja asignada a Obras | Aprobado en prueba integral: PQRS-2026-0043, queja, Obras, fecha limite 30/12/2026 | [agente/pruebas-agente-gemini.md](agente/pruebas-agente-gemini.md) |
+| 3. Una denuncia anonima no guarda nombre, documento ni correo | Aprobado: PQRS-2026-0044 con los cuatro campos en null; consulta de fuga de datos = 0 | idem |
+| 4. Desde Claude Desktop se responde que PQRS de Salud vencen esta semana | Aprobado: PQRS-2026-0026 y PQRS-2026-0022 | [mcp/evidencias/consulta-salud-vencen-esta-semana.md](mcp/evidencias/consulta-salud-vencen-esta-semana.md) |
+
+Estado de la base el 7 de diciembre (despues de las pruebas integrales): 40 PQRS, 5 anonimas, 13
+respuestas, 78 eventos, 6 alertas, 40 registros de bitacora y 0 radicados duplicados.
+
+Pruebas automaticas repetidas el 7 de diciembre: MCP 20/20, dashboard 43/43, verificacion MCP del
+dashboard correcta y dias habiles 19/19.
+
+## 8. Evidencias y documentacion
+
+| Documento | Contenido |
+|---|---|
+| [agente/prompt-sistema.md](agente/prompt-sistema.md) | System message, herramientas, esquema JSON, validacion, bitacora y seleccion del modelo |
+| [agente/pruebas-agente-gemini.md](agente/pruebas-agente-gemini.md) | Pruebas del agente aislado y pruebas integrales con tiempos |
+| [seguridad/matriz-exposicion.md](seguridad/matriz-exposicion.md) | Matriz de exposicion de las herramientas MCP |
+| [seguridad/prueba-inyeccion.md](seguridad/prueba-inyeccion.md) | Prueba de inyeccion de instrucciones y sus tres capas |
+| [seguridad/auditoria-credenciales.md](seguridad/auditoria-credenciales.md) | Auditoria de credenciales del repositorio |
+| [documentacion/verificacion-final.md](documentacion/verificacion-final.md) | Verificacion de solo lectura del 7 de diciembre |
+| [documentacion/guia-continuacion-v27.md](documentacion/guia-continuacion-v27.md) | Continuacion de la guia acumulativa V26 (pasos 44 a 51) |
+| [documentacion/guion-video-y-sustentacion.md](documentacion/guion-video-y-sustentacion.md) | Guion del video y de la sustentacion, preguntas probables |
+
+## 9. Video de demostracion
+
+Enlace: **pendiente de agregar** (video de 3 minutos, YouTube no listado o Drive con enlace publico).
+
+## 10. Limitaciones
+
+- Escenario academico con datos ficticios. No hay autenticacion institucional: el nombre del funcionario
+  en las herramientas MCP de escritura se declara, no se verifica.
+- El dashboard filtra por dependencia en la interfaz; no es una restriccion de autorizacion por
+  dependencia. La conexion de n8n y del MCP administrativo usa el rol privilegiado `postgres`.
+- La confianza del agente la declara el modelo; no es una medicion estadistica de precision.
+- Un fallo total del modelo radica la solicitud con valores de respaldo (peticion / Gobierno), escalada y
+  con confianza 0,5; un funcionario debe reasignarla con `asignar_dependencia`.
+- El workflow de radicacion no inserta filas en la tabla `eventos` (solo bitacora); los eventos se
+  registran en las operaciones MCP.
+- La aceptacion SMTP (`250 OK`) no garantiza la recepcion; la recepcion de los correos de 0043/0044 la
+  confirma el usuario en su buzon. El cron de alertas no excluye festivos.
+- `datos/05-refrescar-fechas.sql` actualiza todas las PQRS y borra la tabla `alertas`: ejecutarlo
+  alteraria las evidencias de las pruebas reales (0036 a 0044). No ejecutarlo sin revisar su alcance.
+- Una prueba de inyeccion superada no demuestra resistencia universal.
+
+---
+
+# Anexo tecnico
+
+### A6. Configuracion inicial
+
+#### Requisitos
 
 - Node.js y npm.
 - Git.
 - Docker Desktop o Docker Engine con Compose.
 - Proyecto de Supabase.
-- Cuenta y clave API de Groq Cloud.
+- Clave API de Google Gemini, registrada como credencial dentro de n8n (no en el .env).
 - Credencial SMTP para las notificaciones.
 - Claude Desktop para la demostracion mediante lenguaje natural.
 
 El entorno utilizado durante las pruebas del servidor MCP fue
 Node.js 26.13.1 y npm 11.20.0.
 
-### Variables de entorno
+#### Variables de entorno
 
 Copiar el archivo .env.ejemplo a .env y completar las
 variables requeridas con credenciales propias.
@@ -106,7 +226,7 @@ valida, con la contrasena correctamente codificada para URL.
 
 El archivo .env es privado y no debe publicarse en GitHub.
 
-## 7. Base de datos
+### A7. Base de datos
 
 El proyecto utiliza tablas, restricciones, funciones,
 disparadores y vistas PostgreSQL.
@@ -125,21 +245,21 @@ duplicadas.
 No ejecutar nuevamente los scripts de carga de datos sobre
 una base existente sin evaluar sus efectos y realizar un respaldo.
 
-## 8. Automatizacion mediante n8n
+### A8. Automatizacion mediante n8n
 
 Se implementaron dos workflows:
 
-### Workflow 1 - Radicacion de PQRS
+#### Workflow 1 - Radicacion de PQRS
 
 - Recepcion mediante formulario.
 - Normalizacion y validacion de datos.
-- Clasificacion mediante Groq Cloud.
+- Clasificacion mediante Google Gemini 3.5 Flash Lite con tres herramientas.
 - Validacion de la salida del agente.
 - Registro de la solicitud y bitacora.
 - Notificacion a la dependencia.
 - Acuse de recibo cuando corresponde.
 
-### Workflow 2 - Alertas de vencimiento
+#### Workflow 2 - Alertas de vencimiento
 
 - Ejecucion programada de lunes a viernes a las 7:00 a. m.
 - Identificacion de PQRS proximas a vencer.
@@ -154,12 +274,12 @@ Documentacion detallada:
 
 [Configuracion y pruebas de automatizacion](automatizacion/README.md)
 
-## 9. Servidor MCP
+### A9. Servidor MCP
 
 El servidor MCP permite consultar y gestionar solicitudes
 mediante siete herramientas.
 
-### Herramientas de lectura
+#### Herramientas de lectura
 
 | Herramienta | Funcion |
 |---|---|
@@ -168,7 +288,7 @@ mediante siete herramientas.
 | listar_vencidas | Consultar solicitudes vencidas |
 | estadisticas_pqrs | Obtener indicadores de gestion |
 
-### Herramientas de escritura
+#### Herramientas de escritura
 
 | Herramienta | Funcion |
 |---|---|
@@ -176,7 +296,7 @@ mediante siete herramientas.
 | registrar_respuesta | Registrar una respuesta de fondo |
 | radicar_pqrs | Crear una nueva solicitud |
 
-## 10. Instalacion del servidor MCP
+### A10. Instalacion del servidor MCP
 
 Desde la raiz del repositorio:
 
@@ -205,7 +325,7 @@ automatizacion/pki/prod-ca-2021.crt
 La conexion PostgreSQL utiliza TLS con verificacion
 obligatoria del certificado.
 
-## 11. Pruebas automaticas MCP
+### A11. Pruebas automaticas MCP
 
 Desde la carpeta mcp:
 
@@ -234,7 +354,7 @@ avanzar aunque los registros sean revertidos.
 Se recomienda ejecutar estas pruebas en una base academica
 o de pruebas, no en una base de produccion real.
 
-## 12. MCP Inspector
+### A12. MCP Inspector
 
 Desde la carpeta mcp:
 
@@ -249,7 +369,7 @@ consultas manuales satisfactorias.
 
 No publicar el token de autenticacion del Inspector.
 
-## 13. Integracion con Claude Desktop
+### A13. Integracion con Claude Desktop
 
 Utilizar como referencia la plantilla:
 
@@ -274,7 +394,7 @@ reiniciar completamente Claude Desktop.
 
 No publicar la configuracion personal de la aplicacion.
 
-## 14. Resultados de las pruebas
+### A14. Resultados de las pruebas
 
 Resultados obtenidos el 5 de diciembre de 2026.
 
@@ -294,11 +414,11 @@ ficticios no permanecieron almacenados despues de ROLLBACK.
 Las pruebas no constituyen una evaluacion exhaustiva de
 seguridad, carga o concurrencia.
 
-## 15. Criterio de aceptacion numero 4
+### A15. Criterio de aceptacion numero 4
 
 Se verificaron los siguientes escenarios mediante Claude Desktop:
 
-### Consulta en lenguaje natural
+#### Consulta en lenguaje natural
 
 Pregunta sobre las PQRS de Salud proximas a vencer.
 
@@ -309,7 +429,7 @@ Solicitudes proximas a vencer identificadas durante la consulta:
 
 Los resultados dependen de la fecha de consulta.
 
-### Modificacion en lenguaje natural
+#### Modificacion en lenguaje natural
 
 Se reasigno la PQRS-2026-0035 de Obras a Movilidad.
 
@@ -321,7 +441,7 @@ La fecha limite y el estado permanecieron intactos.
 Se utilizo este radicado en lugar del propuesto
 originalmente, porque PQRS-2026-0005 ya pertenecia a Movilidad.
 
-### Rechazo de operaciones no permitidas
+#### Rechazo de operaciones no permitidas
 
 Se intento registrar una segunda respuesta para
 PQRS-2026-0001, que ya se encontraba respondida.
@@ -332,9 +452,9 @@ permanecieron intactos.
 
 Resultado del criterio: tres escenarios verificados.
 
-## 16. Integridad de los datos
+### A16. Integridad de los datos
 
-Estado verificado despues de las pruebas de Claude Desktop:
+Estado verificado el 5 de diciembre, despues de las pruebas de Claude Desktop (historico; el estado del 7 de diciembre esta en la seccion 7):
 
 | Indicador | Total |
 |---|---:|
@@ -348,7 +468,7 @@ Estado verificado despues de las pruebas de Claude Desktop:
 La reasignacion persistente del escenario academico
 incremento el total de eventos de 77 a 78.
 
-## 17. Seguridad y privacidad
+### A17. Seguridad y privacidad
 
 Medidas implementadas:
 
@@ -373,7 +493,7 @@ coincidencias con los diez valores privados evaluados.
 Estos resultados no garantizan la ausencia absoluta
 de vulnerabilidades o secretos fuera del alcance revisado.
 
-## 18. Incidencias solucionadas
+### A18. Incidencias solucionadas
 
 | Incidencia | Causa | Solucion |
 |---|---|---|
@@ -382,7 +502,7 @@ de vulnerabilidades o secretos fuera del alcance revisado.
 
 Ambas soluciones fueron verificadas mediante pruebas reales.
 
-## 19. Limitaciones del prototipo
+### A19. Limitaciones del prototipo
 
 - Proyecto desarrollado para un escenario academico.
 - El nombre del funcionario registrado como actor no
@@ -397,27 +517,7 @@ Ambas soluciones fueron verificadas mediante pruebas reales.
 - No se ha realizado una auditoria integral de
   concurrencia, rendimiento ni seguridad.
 
-## 20. Estado del proyecto
-
-Componentes implementados y verificados:
-
-- Base de datos PostgreSQL.
-- Automatizacion mediante n8n.
-- Agente de clasificacion con Groq Cloud.
-- Servidor MCP con siete herramientas.
-- Pruebas automaticas y manuales.
-- Integracion con Claude Desktop.
-- Criterio de aceptacion numero 4.
-
-Etapas pendientes:
-
-- Presentacion del tablero de indicadores.
-- Consolidacion de las evidencias y documentacion final.
-- Pruebas finales y preparacion de la sustentacion.
-
----
-
-## 21. Dashboard web institucional integrado mediante MCP
+### A21. Dashboard web institucional integrado mediante MCP
 
 Como ampliacion del sistema de gestion de PQRS, se implemento
 un dashboard web institucional que permite visualizar los
@@ -427,7 +527,7 @@ El dashboard obtiene informacion real de PostgreSQL mediante
 Model Context Protocol (MCP), sin utilizar datos simulados
 durante su funcionamiento normal.
 
-### 21.1. Arquitectura
+#### A21.1. Arquitectura
 
 ```text
 Navegador web (HTML, CSS, JavaScript, Chart.js)
@@ -455,7 +555,7 @@ El cliente MCP esta integrado directamente en el backend web.
 El servidor MCP administrativo original conserva sus siete
 herramientas y su configuracion independiente.
 
-### 21.2. Componentes incorporados
+#### A21.2. Componentes incorporados
 
 - dashboard/: interfaz web, backend, cliente MCP y pruebas.
 - mcp/conexion.js: configuracion de conexiones.
@@ -464,7 +564,7 @@ herramientas y su configuracion independiente.
 - mcp/probar-dashboard.js: pruebas del perfil de solo lectura.
 - datos/08-dashboard-lector.sql: migracion de seguridad.
 
-### 21.3. Indicadores disponibles
+#### A21.3. Indicadores disponibles
 
 - Total de solicitudes registradas.
 - Solicitudes respondidas y abiertas.
@@ -477,7 +577,7 @@ herramientas y su configuracion independiente.
 - Detalle de solicitudes vencidas.
 - Estado de la integracion MCP.
 
-### 21.4. Funcionalidades de la interfaz
+#### A21.4. Funcionalidades de la interfaz
 
 - Tarjetas de indicadores administrativos.
 - Graficos interactivos mediante Chart.js.
@@ -489,7 +589,7 @@ herramientas y su configuracion independiente.
 - Tema claro y oscuro.
 - Diagnostico de la conexion MCP.
 
-### 21.5. Seguridad del dashboard
+#### A21.5. Seguridad del dashboard
 
 El servidor MCP especializado expone exclusivamente
 la herramienta obtener_dashboard_pqrs.
@@ -518,7 +618,7 @@ El servidor web escucha exclusivamente en 127.0.0.1.
 La credencial DASHBOARD_DATABASE_URL debe almacenarse
 unicamente en el archivo .env privado.
 
-### 21.6. Instalacion y ejecucion
+#### A21.6. Instalacion y ejecucion
 
 La migracion datos/08-dashboard-lector.sql debe aplicarse
 en una instalacion nueva, despues de las migraciones anteriores.
@@ -552,7 +652,7 @@ Para detener el servidor web, utilizar Ctrl+C en la terminal.
 Consultar dashboard/README.md para conocer los requisitos
 y detalles adicionales de la implementacion.
 
-### 21.7. Pruebas verificadas
+#### A21.7. Pruebas verificadas
 
 Resultados registrados el 6 de diciembre de 2026:
 
@@ -566,7 +666,7 @@ Resultados registrados el 6 de diciembre de 2026:
 Adicionalmente, se verifico de manera independiente el cliente
 MCP y se realizaron comprobaciones manuales en el navegador.
 
-### 21.8. Resultados observados
+#### A21.8. Resultados observados
 
 Datos obtenidos el 6 de diciembre de 2026:
 
@@ -587,7 +687,7 @@ Datos obtenidos el 6 de diciembre de 2026:
 Estos valores corresponden a una observacion del sistema,
 no a constantes programadas en el dashboard.
 
-### 21.9. Incidencias y soluciones
+#### A21.9. Incidencias y soluciones
 
 - La primera version de la migracion 08 produjo el error
   PostgreSQL 42809 durante la comprobacion de secuencias.
@@ -602,7 +702,7 @@ no a constantes programadas en el dashboard.
   No se determino la condicion exacta del rechazo y no se
   desactivaron las protecciones de seguridad.
 
-### 21.10. Limitaciones
+#### A21.10. Limitaciones
 
 El dashboard es un prototipo academico de ejecucion local.
 
@@ -616,4 +716,3 @@ La informacion presentada se obtiene mediante consultas
 reales, con almacenamiento temporal en cache y mecanismos
 de actualizacion. No representa una transmision continua
 de eventos mediante WebSockets.
-

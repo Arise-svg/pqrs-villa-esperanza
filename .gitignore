@@ -24,5 +24,8 @@ Thumbs.db
 *.log
 tmp/
 
+# Respaldos locales de workflows exportados desde n8n (no se publican)
+automatizacion/respaldos/
+
 # Enlace simbolico local del certificado
 /automatizacion/pki/4cdc2cb7.0
