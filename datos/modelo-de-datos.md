@@ -48,7 +48,7 @@ no ciclos. El calendario cubre del 2026-01-01 al 2027-12-31; para extenderlo se
 agregan los festivos del ano nuevo y se vuelve a correr el archivo 02.
 
 El conteo arranca el dia habil siguiente al de radicacion, no el mismo dia.
-Es la lectura mas comun del articulo 14, pero conviene confirmarla con el
+Es la lectura mas comun del articulo 14, pero debe confirmarse con el
 docente porque cambia todas las fechas limite en un dia.
 
 ## Reglas de negocio que viven en la base, no en el prompt
@@ -151,7 +151,7 @@ ascension, corpus christi y sagrado corazon ya vienen corridos al lunes). La
 pascua se calcula con el algoritmo de Meeus.
 
 Se calculan y no se copian de una lista por tres razones: una lista pegada a
-mano no se puede verificar en la sustentacion, se vence al cambiar de ano, y
+mano no se puede verificar, se vence al cambiar de ano, y
 no permite explicar por que Reyes en 2026 cae el 12 de enero y no el 6.
 
 Las fechas calculadas se contrastaron contra el calendario laboral colombiano

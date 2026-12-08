@@ -8,7 +8,7 @@ consultas operativas sobre el sistema PQRS, sin exponer datos de identidad del c
 | Campo | Valor |
 |---|---|
 | Fecha y hora | 2026-12-07, 03:36 (America/Bogota, UTC-05:00) |
-| Cliente | Claude (conversación vinculada a Claude Desktop en el equipo del estudiante) |
+| Cliente | Claude Desktop (cliente MCP) |
 | Servidor MCP | `pqrs-villa-esperanza` (`mcp/servidor.js`, transporte STDIO) |
 | Base de datos | Supabase PostgreSQL (vista `v_pqrs_estado`) |
 | Pregunta del usuario | ¿Qué PQRS de Salud vencen esta semana? |

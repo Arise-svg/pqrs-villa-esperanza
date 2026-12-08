@@ -193,7 +193,7 @@ modelo anterior. Ver `agente/pruebas-agente-gemini.md`.
 
 | Modelo | Resultado |
 |---|---|
-| Groq Cloud `openai/gpt-oss-120b` (modelo original de la guía) | Ejecutó las herramientas y generó JSON válido, pero dio errores HTTP 429 recurrentes por límites de tokens por minuto |
+| Groq Cloud `openai/gpt-oss-120b` (modelo del material del curso) | Ejecutó las herramientas y generó JSON válido, pero dio errores HTTP 429 recurrentes por límites de tokens por minuto |
 | Ollama local `llama3.1:8b` | Sin cuotas externas, pero lento, con clasificaciones inconsistentes, JSON inválido y llamadas a herramientas escritas como texto |
 | **Google Gemini 3.5 Flash Lite** | Tres herramientas en orden, JSON válido, clasificaciones correctas, escalamiento e inyección bien tratados, 3–4 s por solicitud |
 

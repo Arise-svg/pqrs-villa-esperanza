@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { entero, decimal, porcentaje, fechaCalendario, fechaHoraBogota, etiqueta, SIN_DATO } from '../public/js/formato.js';
 import { nivelAtencion } from '../public/js/tablas.js';
-import { colorCumplimiento, partirEtiqueta } from '../public/js/graficos.js';
+import { colorCumplimiento, partirEtiqueta, solicitudesATiempo } from '../public/js/graficos.js';
 import { nombreArchivo } from '../public/js/exportar.js';
 
 test('Formato es-CO y NULL como guion, nunca cero', () => {
@@ -48,6 +48,18 @@ test('Cumplimiento por dependencia: 0 % y sin datos se distinguen', () => {
   assert.equal(colorCumplimiento(c, 50), 'A');
   assert.equal(colorCumplimiento(c, 0), 'R');
   assert.equal(colorCumplimiento(c, null), 'N');
+});
+
+test('Cumplimiento por dependencia: la cantidad a tiempo se recupera del porcentaje y de las respondidas', () => {
+  assert.equal(solicitudesATiempo({ respondidas: 1, porcentaje_a_tiempo: 100 }), 1);
+  assert.equal(solicitudesATiempo({ respondidas: 4, porcentaje_a_tiempo: 50 }), 2);
+  assert.equal(solicitudesATiempo({ respondidas: 2, porcentaje_a_tiempo: 0 }), 0);
+  assert.equal(solicitudesATiempo({ respondidas: 13, porcentaje_a_tiempo: 53.8 }), 7);
+  assert.equal(solicitudesATiempo({ respondidas: 3, porcentaje_a_tiempo: 33.3 }), 1);
+  // Sin respondidas o con datos incoherentes no se inventa ninguna cantidad
+  assert.equal(solicitudesATiempo({ respondidas: 0, porcentaje_a_tiempo: null }), null);
+  assert.equal(solicitudesATiempo({ respondidas: null, porcentaje_a_tiempo: 50 }), null);
+  assert.equal(solicitudesATiempo({ respondidas: 4, porcentaje_a_tiempo: 55 }), null);
 });
 
 test('Etiquetas largas se parten en lineas', () => {

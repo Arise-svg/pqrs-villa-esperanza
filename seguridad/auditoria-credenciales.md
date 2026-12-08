@@ -2,7 +2,7 @@
 
 Fecha: 6 de diciembre de 2026.
 Proyecto: PQRS - Alcaldia de Villa Esperanza.
-Paso 43 de la guia academica.
+Alcance: auditoria de credenciales y del historial de Git.
 
 ## 1. Resultados
 

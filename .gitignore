@@ -29,3 +29,23 @@ automatizacion/respaldos/
 
 # Enlace simbolico local del certificado
 /automatizacion/pki/4cdc2cb7.0
+
+# Material interno de preparacion (se conserva solo en el equipo del autor)
+documentacion/guia-continuacion-*.md
+documentacion/guion-video-y-sustentacion.md
+documentacion/verificacion-final.md
+documentacion/prueba-cron-automatico.md
+documentacion/revision-requisitos-y-bitacora.md
+documentacion/presentacion-diagramas.html
+documentacion/informe-tecnico-pqrs.pdf
+documentacion/diagramas/LEEME.md
+documentacion/diagramas/drawio/
+documentacion/diagramas/generador/
+mcp/evidencias/evidencia-modelo-bitacora-0043-0044.md
+mcp/verificar-cron.mjs
+*.bak
+*.orig
+datos/correccion-bitacora-*.sql
+documentacion/diagramas/svg/
+documentacion/arquitectura-pqrs.png
+documentacion/arquitectura-pqrs.svg

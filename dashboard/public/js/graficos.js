@@ -298,6 +298,20 @@ export function colorCumplimiento(c, v) {
   return c.riesgo;
 }
 
+// Cantidad de solicitudes respondidas a tiempo de una dependencia. El dato
+// llega como porcentaje redondeado a un decimal sobre las respondidas
+// (a_tiempo / respondidas), por lo que la cantidad se recupera de forma exacta
+// mientras haya menos de 1000 respondidas. Si los datos no son coherentes
+// devuelve null y la etiqueta muestra solo el porcentaje.
+export function solicitudesATiempo(fila) {
+  const r = fila.respondidas, p = fila.porcentaje_a_tiempo;
+  if (!Number.isInteger(r) || r <= 0 || r >= 1000 || !Number.isFinite(p)) return null;
+  const k = Math.round(p * r / 100);
+  if (k < 0 || k > r) return null;
+  if (Math.round(1000 * k / r) / 10 !== Math.round(p * 10) / 10) return null;
+  return k;
+}
+
 export function graficoCumplimientoDependencias(porDependencia) {
   const c = variables();
   const filas = [...porDependencia].sort((a, b) => {
@@ -307,8 +321,17 @@ export function graficoCumplimientoDependencias(porDependencia) {
     return (vb ?? 0) - (va ?? 0) || etiqueta(a.dependencia).localeCompare(etiqueta(b.dependencia), 'es');
   });
   const lienzo = document.getElementById('grafico-cumplimiento-dependencias');
-  lienzo.setAttribute('aria-label', 'Cumplimiento por dependencia: ' + filas.map(f =>
-    `${etiqueta(f.dependencia)} ${f.porcentaje_a_tiempo === null ? 'sin respondidas' : porcentaje(f.porcentaje_a_tiempo)}`).join('; '));
+  const compacto = (lienzo.parentElement?.clientWidth || 600) < 520;
+  const proporcion = f => {
+    const k = solicitudesATiempo(f);
+    if (k === null) return '';
+    return compacto ? ` (${entero(k)}/${entero(f.respondidas)})` : ` (${entero(k)} de ${entero(f.respondidas)} a tiempo)`;
+  };
+  lienzo.setAttribute('aria-label', 'Cumplimiento de plazos por dependencia: ' + filas.map(f => {
+    const k = solicitudesATiempo(f);
+    return `${etiqueta(f.dependencia)} ${f.porcentaje_a_tiempo === null ? 'sin respondidas' : porcentaje(f.porcentaje_a_tiempo)}` +
+      (k === null ? '' : `, ${entero(k)} de ${entero(f.respondidas)} a tiempo`);
+  }).join('; '));
   reemplazar('grafico-cumplimiento-dependencias', {
     type: 'bar',
     data: {
@@ -325,7 +348,7 @@ export function graficoCumplimientoDependencias(porDependencia) {
     options: {
       ...base(c),
       indexAxis: 'y',
-      layout: { padding: { right: 108 } },
+      layout: { padding: { right: compacto ? 112 : 190 } },
       scales: {
         x: ejeValores(c, { type: 'linear', min: 0, max: 100, ticks: { color: c.texto3, stepSize: 25, callback: v => `${v} %` } }),
         y: ejeCategorias(c)
@@ -335,7 +358,9 @@ export function graficoCumplimientoDependencias(porDependencia) {
         tooltip: tooltip(c, {
           label: ctx => {
             const f = filas[ctx.dataIndex];
-            return f.porcentaje_a_tiempo === null ? ' Sin respondidas: no hay información suficiente' : ` ${porcentaje(f.porcentaje_a_tiempo)} a tiempo`;
+            if (f.porcentaje_a_tiempo === null) return ' Sin respondidas: no hay información suficiente';
+            const k = solicitudesATiempo(f);
+            return ` ${porcentaje(f.porcentaje_a_tiempo)} a tiempo` + (k === null ? '' : ` (${entero(k)} de ${entero(f.respondidas)} respondidas)`);
           },
           footer: items => {
             const f = filas[items[0].dataIndex];
@@ -346,7 +371,7 @@ export function graficoCumplimientoDependencias(porDependencia) {
     },
     plugins: [pluginEtiquetas(i => {
       const v = filas[i].porcentaje_a_tiempo;
-      return v === null ? 'Sin respondidas' : porcentaje(v);
+      return v === null ? 'Sin respondidas' : porcentaje(v) + proporcion(filas[i]);
     }, c.texto)]
   });
   return filas;

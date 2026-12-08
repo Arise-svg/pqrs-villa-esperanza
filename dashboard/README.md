@@ -153,6 +153,20 @@ No desplegar fuera de 127.0.0.1. Para red local o Internet harían falta autenti
 
 La prueba funcional en navegador es opcional y requiere Python con Playwright; no forma parte de `npm test`.
 
+Resultados verificados el 6 de diciembre de 2026: 30 pruebas del servidor MCP especializado (incluida la base de datos), 43 de backend,
+cliente MCP, interfaz y seguridad, y 7 de integración real de extremo a extremo; 80 en total, sin fallos. El 7 de diciembre la suite
+de 43 pruebas se repitió con resultado de 43 aprobadas, 0 fallidas, 0 canceladas y 0 omitidas. Tras incorporar la prueba del indicador de
+cumplimiento por dependencia, el 8 de diciembre la suite (`npm test`, PowerShell 7 en Windows) ejecutó 44 pruebas: 44 aprobadas, 0 fallidas,
+0 canceladas y 0 omitidas, en 7713,9 ms. Además se realizaron comprobaciones manuales en el navegador.
+
+**Indicador «Cumplimiento de plazos por dependencia».** La vista `vi_por_dependencia` entrega el porcentaje de respondidas a tiempo y el total de
+respondidas, pero no el número de respondidas a tiempo. La interfaz lo obtiene con `Math.round(porcentaje × respondidas / 100)` (función
+`solicitudesATiempo` de `public/js/graficos.js`) y lo muestra junto al porcentaje, por ejemplo «0,0 % (0 de 2 a tiempo)». El porcentaje se redondea
+a un decimal; la reconstrucción es exacta mientras haya menos de 1000 solicitudes respondidas por dependencia y se verifica contra el porcentaje
+recibido. Con conjuntos de datos mayores el redondeo podría no distinguir dos cantidades, por lo que la función no muestra la proporción en ese caso
+(sin respondidas se mantiene el aviso «Sin respondidas»). Una solución definitiva consistiría en que la vista entregue también el recuento, lo que
+implicaría modificar la base de datos y el servidor MCP, y no se consideró necesario para el volumen del proyecto.
+
 ## 8. Solución de problemas
 
 | Síntoma | Causa probable | Acción |
@@ -163,6 +177,9 @@ La prueba funcional en navegador es opcional y requiere Python con Playwright; n
 | Error `42883` o `42501` | Migración 08 no aplicada o sin `EXECUTE` | Verificar el estado de la migracion 08 y los permisos de ejecucion |
 | `MCP: desconectado` | El servidor MCP no pudo arrancar (base inaccesible) | Revisar el registro `[mcp]` en la consola del backend |
 | `El puerto 8080 ya esta en uso` | Otro proceso usa el puerto | `Get-NetTCPConnection -LocalPort 8080` o `PUERTO_DASHBOARD` |
+| Error `42809` al aplicar la migración 08 | Versión inicial de la migración, corregida durante la comprobación de secuencias | Usar la migración vigente `datos/08-dashboard-lector.sql` |
+| Error `42501` al ejecutar `SET ROLE` en el editor SQL | El editor no permite cambiar de rol | Validar mediante una conexión PostgreSQL independiente con el rol `dashboard_lector` |
+| HTTP 403 al abrir el dashboard desde un enlace externo | No se determinó la condición exacta del rechazo | Abrir directamente `http://127.0.0.1:8080`, que funcionó; no se desactivaron las protecciones |
 
 ## 9. Limitaciones
 

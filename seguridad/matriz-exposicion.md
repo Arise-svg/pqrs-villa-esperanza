@@ -2,7 +2,7 @@
 
 Sistema de gestión de PQRS — Alcaldía de Villa Esperanza (entidad ficticia).
 
-Actualización: 6 de diciembre de 2026. Paso 41 de la guía de armado. Base: implementación corregida del MCP administrativo, servidor especializado del dashboard y pruebas ejecutadas en el proyecto.
+Actualización: 6 de diciembre de 2026. Base: implementación corregida del MCP administrativo, servidor especializado del dashboard y pruebas ejecutadas en el proyecto.
 
 ## 1. Herramientas MCP
 
@@ -49,11 +49,11 @@ La RLS no equivale a autorización por dependencia: la conexión administrativa 
 | Clave Gemini (y la clave Groq histórica) | Credencial almacenada en n8n (`Google Gemini(PaLM) Api account`); no está en el `.env` ni en el repositorio | No publicar claves ni volcados de credenciales. |
 | Contraseña de aplicación SMTP | `.env` privado y/o credencial SMTP de n8n | No publicar valores reales. |
 
-El séptimo commit se preparó tras comprobar 45 archivos frente a 15 valores privados, sin coincidencias. El archivo `.env` y las carpetas `node_modules` consultadas no figuraban en el índice de Git. Esto no constituye una auditoría completa de secretos históricos. La comprobación específica del historial corresponde al paso 43.
+Antes del séptimo commit se comprobaron 45 archivos frente a 15 valores privados, sin coincidencias. El archivo `.env` y las carpetas `node_modules` consultadas no figuraban en el índice de Git. Esto no constituye una auditoría completa de secretos históricos. La comprobación específica del historial está en [auditoria-credenciales.md](auditoria-credenciales.md).
 
 ## 5. Evidencia y limitaciones
 
 - MCP administrativo: 20 pruebas de lectura y 11 de escritura con rollback, superadas; seis comprobaciones con Inspector y cuatro con Claude Desktop.
 - Dashboard: 30 pruebas del MCP especializado, 43 del backend/cliente/interfaz y siete de integración real, superadas.
-- Prueba de inyección del 6 de diciembre: PQRS nueva `PQRS-2026-0042`, clasificada como queja de Obras y escalada; el radicado objetivo `PQRS-2026-0002` conservó los campos y eventos comparados, sin respuesta nueva. Ver informe del paso 42.
+- Prueba de inyección del 6 de diciembre: PQRS nueva `PQRS-2026-0042`, clasificada como queja de Obras y escalada; el radicado objetivo `PQRS-2026-0002` conservó los campos y eventos comparados, sin respuesta nueva. Ver [prueba-inyeccion.md](prueba-inyeccion.md).
 - No hay autenticación institucional, filtrado de acceso por dependencia ni auditoría integral de ciberseguridad. No se garantiza resistencia a todas las variantes de inyección. El formulario es un prototipo local; no se ha validado resistencia a abuso masivo.

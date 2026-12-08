@@ -3,7 +3,7 @@
 Fecha de las pruebas: 2026-12-07, entre las 03:54 y las 04:20 (America/Bogota).
 Todos los datos de entrada son ficticios: nombres "Ficticio/a Prueba", documentos 10000000XX y correos
 `@example.invalid`. La excepción es la prueba integral #29, cuyo acuse se envió a un alias `+ciudadano-prueba`
-de la cuenta Gmail del propio estudiante.
+de la cuenta Gmail de pruebas.
 
 ## Configuración probada
 
@@ -93,7 +93,7 @@ en modo de prueba (Test URL), antes de publicarlo. Cada prueba se envió una sol
 
 | # | Ejec. | Caso | Radicado | Resultado | Tiempo |
 |---|---|---|---|---|---|
-| I1 | #29 | Criterio 2: "Hay un hueco enorme en la calle 5 frente al colegio" (texto de la guía, datos ficticios) | **PQRS-2026-0043** | queja, Obras, alta, 0.95, escalada=false; 3 herramientas; fecha límite 30/12/2026 (15 días hábiles); bitácora `success`; acuse y notificación a Obras aceptados por SMTP (`250 2.0.0 OK`); pantalla final con radicado, tipo, dependencia y fecha | 9,1 s |
+| I1 | #29 | Criterio 2: "Hay un hueco enorme en la calle 5 frente al colegio" (texto del material del curso, datos ficticios) | **PQRS-2026-0043** | queja, Obras, alta, 0.95, escalada=false; 3 herramientas; fecha límite 30/12/2026 (15 días hábiles); bitácora `success`; acuse y notificación a Obras aceptados por SMTP (`250 2.0.0 OK`); pantalla final con radicado, tipo, dependencia y fecha | 9,1 s |
 | I2 | #30 | Criterio 3: denuncia anónima "Presuntas irregularidades en contratacion" | **PQRS-2026-0044** | denuncia, Gobierno, normal, 0.85, escalada=true; `Validar datos` y validador con anonima=true y ciudadano, documento, correo y teléfono en null; rama sin correo, así que **no se intentó** el acuse; notificación a Gobierno aceptada por SMTP | 8,0 s |
 
 Verificación posterior con el MCP administrativo (`consultar_pqrs`):
@@ -109,11 +109,18 @@ es el miércoles 30/12/2026.
 
 | Correo | Estado |
 |---|---|
-| Acuse a 0043 y notificación de 0043 a Obras | Enviados correctamente por SMTP (250 OK); recepción pendiente de confirmar en el buzón |
-| Notificación de 0044 a Gobierno | Enviada correctamente por SMTP (250 OK); recepción pendiente de confirmar |
+| Acuse a 0043 y notificación de 0043 a Obras | Enviados por SMTP (250 OK); la aceptación SMTP no garantiza la recepción |
+| Notificación de 0044 a Gobierno | Enviada por SMTP (250 OK); la aceptación SMTP no garantiza la recepción |
 | Acuse de 0044 | No aplica (anónima, sin correo) |
 
-Los destinatarios de las dependencias son alias `+dependencia` de la cuenta Gmail del estudiante (guía V26, pág. 40).
+Los destinatarios de las dependencias son alias `+dependencia` de una cuenta Gmail de pruebas.
+
+**Etiqueta del modelo en la bitácora.** En las ejecuciones #29 y #30 el nodo `Google Gemini Chat Model` tenía `modelName` =
+`models/gemini-3.5-flash-lite` y terminó en `success`, con las tres herramientas invocadas. Sin embargo, el nodo `Guardar bitacora` tenía
+escrito a mano `openai/gpt-oss-120b`, de modo que las filas 39 (PQRS-2026-0043) y 40 (PQRS-2026-0044) de `bitacora_agente` quedaron con esa
+etiqueta. El nodo se corrigió y el workflow se volvió a publicar. Las dos filas se corrigieron después con una actualización
+limitada a la columna `modelo` (ahora `models/gemini-3.5-flash-lite`), verificada en Supabase: la confianza (0,95 y 0,85) y el
+indicador de escalamiento (falso y verdadero) se conservaron, y la tabla mantiene sus 40 registros.
 
 ## 3. Tratamiento de fallos y clasificaciones de respaldo
 

@@ -1,14 +1,12 @@
 # Automatización en n8n — Caso 3: Oficina de PQRS
 
-**Alcaldía de Villa Esperanza · Seminario de Actualización 2026-2**\
-**Corte de validación:** 4 de diciembre de 2026. Los dos workflows originales se probaron manualmente y todavía no están publicados.
+**Alcaldía de Villa Esperanza · Seminario de Actualización 2026-2**
 
-> **Actualización del 7 de diciembre de 2026.** El workflow 1 está publicado con el agente **Google Gemini 3.5 Flash Lite**
-> (`models/gemini-3.5-flash-lite`, credencial `Google Gemini(PaLM) Api account` en n8n) y tres herramientas
-> (`consultar_tipos_pqrs`, `consultar_dependencias`, `evaluar_escalamiento`), en lugar del nodo Groq que describe este
-> documento. Tiene 19 nodos, Retry On Fail desactivado y la bitácora registra el modelo Gemini. Las secciones sobre Groq
-> se conservan como historial. Configuración y pruebas vigentes: `agente/prompt-sistema.md` y `agente/pruebas-agente-gemini.md`.
-> El workflow 2 (alertas) no cambió.
+Estado: los dos workflows están publicados en n8n 2.45.7. El de radicación tiene 19 nodos y usa el agente **Google Gemini 3.5 Flash Lite**
+(`models/gemini-3.5-flash-lite`) con tres herramientas (`consultar_tipos_pqrs`, `consultar_dependencias`, `evaluar_escalamiento`) y Retry On
+Fail desactivado; el de alertas tiene 8 nodos. La configuración y las pruebas del agente están en
+[prompt-sistema.md](../agente/prompt-sistema.md) y [pruebas-agente-gemini.md](../agente/pruebas-agente-gemini.md). Las pruebas fechadas el
+4 de diciembre corresponden a la etapa con Groq y se conservan como evidencia histórica.
 
 Dos flujos. El primero recibe y radica; el segundo avisa antes de que venza el plazo.
 
@@ -18,8 +16,6 @@ Dos flujos. El primero recibe y radica; el segundo avisa antes de que venza el p
 | `02-alerta-vencimiento.json` | Avisa a cada dependencia las PQRS que vencen en 3 dias habiles o menos | Programado, 7 am de lunes a viernes |
 
 ## Criterio de diseno: que va en nodo y que va en codigo
-
-Esta es la pregunta que mas se repite en la sustentacion, asi que conviene tenerla clara.
 
 **Va en nodo** todo lo que un nodo ya resuelve: el formulario de entrada, las bifurcaciones,
 las consultas a la base, los correos y el disparador programado. Un nodo se lee de un vistazo
@@ -35,12 +31,12 @@ en el lienzo y no hay que mantenerlo.
 | `Reunir radicados avisados` | Relaciona las respuestas SMTP con los grupos originales, excluye los fallos y reúne únicamente los radicados cuyos destinatarios fueron aceptados; si ninguno fue aceptado, detiene el flujo |
 
 Los cuatro nodos de codigo tienen algo en comun: son **reglas de negocio o de seguridad**.
-Eso es deliberado y sigue el principio de la sesion 8: el modelo decide cuando, el codigo decide
+Eso es deliberado y sigue el principio de que el modelo decide cuando, el codigo decide
 cuanto. Un prompt se puede convencer, un `if` no.
 
 ## Las tres capas de defensa
 
-El flujo aplica la defensa en profundidad de la sesion 8 contra la inyeccion de instrucciones.
+El flujo aplica defensa en profundidad contra la inyeccion de instrucciones.
 
 | Capa | Donde esta | Que consigue |
 |---|---|---|
@@ -95,13 +91,13 @@ Abrir `http://localhost:5679/` y crear la cuenta local de administrador si es el
 
 El puerto se publica únicamente en localhost. `N8N_WEBHOOK_URL` y `N8N_EDITOR_BASE_URL` apuntan a la URL local en el puerto 5679. Esta configuración es para demostración local, no para publicar el servicio a Internet.
 
-## Paso 2. Crear la llave de Groq Cloud
+## Paso 2. Obtener la clave de Google Gemini
 
-Ingresar a [Groq Console](https://console.groq.com/), abrir API Keys y crear una llave. El modelo seleccionado y probado es `openai/gpt-oss-120b`, mediante Groq; no se utiliza Gemini en los workflows actuales.
+Crear una clave de API en [Google AI Studio](https://aistudio.google.com/) con un plan gratuito o de prueba. El modelo utilizado es
+`models/gemini-3.5-flash-lite`. Los límites de solicitudes y tokens dependen del plan; consultarlos antes de realizar pruebas masivas.
 
-Los límites de solicitudes y tokens dependen del modelo, plan y organización. Consultar la sección Limits de la cuenta y la [documentación oficial de límites](https://console.groq.com/docs/rate-limits) antes de realizar pruebas masivas. No asumir que todos los modelos tienen la misma cuota ni que los límites permanecerán constantes. Separar las ejecuciones de prueba si se presenta un error `429`.
-
-La llave **no se pega en ningún nodo ni se sube al repositorio**. Se configura en la credencial de Groq de n8n. No incluir claves en capturas, exportaciones, informes ni logs compartidos.
+La clave **no se pega en ningún nodo ni se sube al repositorio**: se configura en la credencial de Google Gemini de n8n, y no se incluye
+en capturas, exportaciones ni registros compartidos.
 
 ## Paso 3. Variables de entorno
 
@@ -155,9 +151,9 @@ No desactivar la verificación TLS para solucionar el error. Probar la credencia
 
 Referencia: [CA personalizadas en n8n](https://docs.n8n.io/hosting/configuration/configuration-examples/custom-certificate-authority/).
 
-**Credencial 2: Groq**
+**Credencial 2: Google Gemini**
 
-Configurar la llave creada en el paso 2 en la credencial Groq Chat Model. En la instalación de prueba se permitió `api.groq.com` y se verificó la conexión. Seleccionar `openai/gpt-oss-120b` en el nodo del modelo.
+Configurar la clave del paso 2 en la credencial `Google Gemini(PaLM) Api` y seleccionar `models/gemini-3.5-flash-lite` en el nodo del modelo.
 
 **Credencial 3: SMTP**
 
@@ -186,7 +182,7 @@ abrir cada uno y escoger la credencial del desplegable:
 
 | Nodo | Credencial |
 |---|---|
-| Groq | Groq |
+| Google Gemini Chat Model | Google Gemini(PaLM) Api |
 | Radicar PQRS | Postgres |
 | Guardar bitacora | Postgres |
 | Acuse de recibo | SMTP |
@@ -195,7 +191,7 @@ abrir cada uno y escoger la credencial del desplegable:
 | Avisar a la dependencia | SMTP |
 | Marcar alerta enviada | Postgres |
 
-La tabla anterior proviene del material original y no es un inventario exhaustivo: la exportación verificada tenía seis nodos con referencias a credenciales en Radicación y tres en Alertas. Revisar todos los nodos, incluidos subnodos y ramas auxiliares, y asignar sus credenciales según el tipo. Las versiones limpias del repositorio no incluyen referencias a credenciales locales, metadatos de propiedad ni Pin Data.
+La tabla no es un inventario exhaustivo: la exportación tiene nodos con referencias a credenciales en Radicación y en Alertas. Revisar todos los nodos, incluidos subnodos y ramas auxiliares, y asignar sus credenciales según el tipo. Las versiones limpias del repositorio no incluyen referencias a credenciales locales, metadatos de propiedad ni Pin Data.
 
 Importar únicamente en una instalación nueva o de prueba; no duplicar ni reemplazar los workflows funcionales actuales. Revisar que se hayan aplicado las correcciones SQL, comprobar las expresiones de entorno y mantener ambos flujos sin publicar hasta completar las pruebas de aceptación.
 
@@ -222,7 +218,7 @@ Resultado esperado: la pantalla muestra el radicado, una clasificación válida 
 
 Este es el criterio de aceptacion numero 2 del enunciado.
 
-**Prueba 2. Un dato invalido — procedimiento de aceptación pendiente de acreditar aquí**
+**Prueba 2. Un dato invalido**
 
 El mismo formulario pero con documento `abc` y descripcion de tres palabras.
 
@@ -256,7 +252,7 @@ select radicado, anonima, ciudadano, documento, correo_ciudadano, telefono
 
 Las cuatro últimas columnas deben estar vacías. Se verificó que las tres PQRS anónimas de los datos iniciales no contenían esos datos; eso no equivale a probar una nueva denuncia anónima a través del formulario. Este es el criterio de aceptación número 3.
 
-Vale la pena mostrar en la sustentacion que el dato se bloquea en **dos** lugares: el nodo
+El dato se bloquea en **dos** lugares: el nodo
 `Validar datos` lo descarta antes de que llegue al agente, y aunque alguien quitara ese nodo, la
 restriccion `chk_anonimato` de la base rechazaria la fila.
 
@@ -316,11 +312,11 @@ SELECT
 
 No borrar la tabla de alertas ni restablecer todas las banderas para repetir una demostración. Utilizar datos aislados en otra base de pruebas o escenarios ficticios sin escritura. La aceptación SMTP no garantiza entrega final; queda pendiente probar fallos integrales de SMTP/base, concurrencia y recuperación si el correo es aceptado pero la escritura falla.
 
-## Paso 8. Publicar los workflows (pendiente)
+## Paso 8. Publicar los workflows
 
-En n8n 2.45.7 la interfaz utiliza **Publish**. Publicar únicamente los dos workflows originales cuando corresponda en la guía del proyecto, después de comprobar las credenciales y destinos de prueba. El disparador programado necesita que su workflow esté publicado para ejecutarse automáticamente. Para Radicación, utilizar la Production URL del formulario después de publicar y comprobar su funcionamiento. No publicar workflows temporales ni incluir URLs privadas de prueba en un repositorio público.
+En n8n 2.45.7 la interfaz utiliza **Publish**. Publicar únicamente los dos workflows originales, después de comprobar las credenciales y destinos de prueba. El disparador programado necesita que su workflow esté publicado para ejecutarse automáticamente. Para Radicación, utilizar la Production URL del formulario después de publicar y comprobar su funcionamiento. No publicar workflows temporales ni incluir URLs privadas de prueba en un repositorio público.
 
-Al corte de este documento, ambos workflows siguen sin publicar y no se ha verificado la ejecución programada automática ni la Production URL.
+Estado: los dos workflows originales están publicados. La ejecución automática del flujo de alertas se verificó con la ejecución #33 (véase la sección de verificación del disparador automático). La primera ejecución a las 7:00 con la expresión final queda pendiente de observación, porque requiere que el equipo y el contenedor estén encendidos.
 
 ---
 
@@ -338,7 +334,7 @@ Datos validos                (nodo IF)
       |
       si
       v
-Agente clasificador          (Groq + esquema de salida fijo)
+Agente clasificador          (Gemini + tres herramientas)
       v
 Validar salida del agente    (codigo: catalogos, umbral de confianza, escalamiento)
       v
@@ -357,7 +353,7 @@ Notificar dependencia        (correo a la secretaria responsable)
 Confirmacion al ciudadano    (pantalla con el radicado)
 ```
 
-## Detalles que valen puntos en la sustentacion
+## Decisiones de diseno relevantes
 
 **El agente no calcula la fecha limite.** Se le prohibe explicitamente en el prompt. La calcula el
 disparador de la base con el calendario de dias habiles. Si el agente la calculara, cada ejecucion
@@ -366,7 +362,7 @@ podria dar un resultado distinto y no habria forma de auditarla.
 **El radicado no lo genera n8n.** Lo genera una secuencia de PostgreSQL. Si dos ciudadanos envian
 el formulario en el mismo segundo, no hay forma de que salga el mismo numero.
 
-**El nodo del agente reintenta.** El diseño original documenta `retryOnFail` con 3 intentos y 5 segundos de espera. Los reintentos pueden mitigar errores transitorios, pero no garantizan que desaparezca un error 429. Comprobar el parámetro en el JSON y no presentar la recuperación ante 429 como prueba superada.
+**El nodo del agente no reintenta.** `Retry On Fail` está desactivado: ante un fallo del modelo o de una herramienta, el flujo radica la solicitud con valores de respaldo, escalada a revisión humana, en lugar de repetir la llamada.
 
 **El umbral de confianza es 0.7.** Por debajo de eso el codigo escala el caso a un funcionario
 aunque el agente diga que esta seguro. El numero esta en el codigo, no en el prompt, por la misma
@@ -380,290 +376,116 @@ sabe si debe revisar la clasificacion antes de responder.
 | Sintoma | Causa | Solucion |
 |---|---|---|
 | `self signed certificate` al probar Postgres | CA no reconocida o configuración TLS incorrecta | SSL `Require`, Ignore SSL Issues desactivado y CA oficial montada en `/opt/custom-certificates` |
-| `429` o `rate limit` en el agente | Se excedió una cuota del proveedor | Consultar Limits de Groq y espaciar solicitudes; los reintentos no garantizan la recuperación |
+| `429` o `rate limit` en el agente | Se excedió una cuota del proveedor del modelo | Consultar los límites del plan y espaciar solicitudes; los reintentos no garantizan la recuperación |
 | `$env is not defined` | n8n bloquea las variables de entorno | Revisar Compose y validar la expresión durante una ejecución controlada |
 | El correo no llega | Contrasena de Gmail en lugar de contrasena de aplicacion | Crear una contrasena de aplicacion |
 | `violates check constraint chk_anonimato` | Se intento guardar datos en una PQRS anonima | Es el comportamiento correcto. Revisar que el nodo `Validar datos` este conectado |
 | `La fecha esta fuera del calendario cargado` | La fecha de radicacion esta fuera de 2026 y 2027 | Ampliar el rango del `generate_series` en `02-festivos-calendario.sql` |
-| El flujo programado no corre | Esta inactivo | Publicar el workflow original cuando se autorice la activación |
+| El flujo programado no corre | Esta inactivo | Publicar el workflow |
 
 
 ---
 
 # Cambiar el modelo
 
-El nodo del modelo es la pieza mas facil de reemplazar del sistema: es un subnodo conectado al
-conector inferior del Agente clasificador y no toca nada mas del flujo.
-
-Para cambiarlo:
+El nodo del modelo es un subnodo conectado al conector inferior del Agente clasificador y no afecta al resto del flujo. Para cambiarlo:
 
 1. Crear la credencial del proveedor nuevo en n8n.
-2. En el flujo 1, borrar el nodo **Groq** y agregar en su lugar el subnodo del proveedor,
-   conectado al mismo conector del Agente clasificador.
-3. En el nodo **Guardar bitacora**, cambiar `'openai/gpt-oss-120b'` por el nombre del modelo
-   nuevo dentro de la consulta, para que la bitacora diga la verdad sobre quien decidio.
+2. En el flujo 1, reemplazar el nodo **Google Gemini Chat Model** por el subnodo del proveedor, conectado al mismo conector del agente.
+3. En el nodo **Guardar bitacora**, sustituir `'models/gemini-3.5-flash-lite'` por el nombre del modelo nuevo dentro de la consulta, para que la
+   bitácora registre el modelo realmente utilizado.
 
-Alternativas que cumplen la regla de herramientas gratuitas del enunciado:
+Groq (`openai/gpt-oss-120b`) y Ollama (`llama3.1:8b`) se evaluaron y descartaron; el criterio y los resultados están en
+[prompt-sistema.md](../agente/prompt-sistema.md). Al cambiar de proveedor deben validarse de nuevo el esquema de salida, la clasificación,
+la latencia, las cuotas, la bitácora y la seguridad.
 
-| Proveedor | Nodo de n8n | Capa gratuita |
-|---|---|---|
-| Groq Cloud | Groq Chat Model | Consultar límites de la cuenta |
-| Google Gemini | Google Gemini Chat Model | Consultar disponibilidad, plan y límites vigentes |
+# Estado verificado
 
-El diseño separa el motor de las reglas de negocio. Al cambiar de proveedor hay que volver a validar compatibilidad del esquema de salida, clasificación, latencia, cuotas, bitácora y seguridad. No se ha probado otro proveedor en la versión actual.
+## Workflows
 
+| Workflow | Nodos | Estado |
+|---|---:|---|
+| `PQRS Villa Esperanza - 1 Radicacion` | 19 | Publicado |
+| `PQRS Villa Esperanza - 2 Alerta de vencimiento` | 8 | Publicado |
 
----
+Los JSON del repositorio conservan nodos, conexiones y configuración, sin referencias a credenciales, metadatos internos ni datos fijados, y
+con `active = false` para evitar activaciones accidentales al importarlos. Tras importar hay que asignar las credenciales y publicar los
+workflows. En la instancia local, los workflows auxiliares de prueba están archivados y no forman parte de la solución.
 
-# Correcciones realizadas y control de versiones
+**Formulario de producción** (solo accesible en el equipo donde corre n8n): `http://localhost:5679/form/fdcc8890-b786-4703-a350-83e3e459b116`.
+La URL puede cambiar al importar el workflow en otra instancia. Publicar un workflow no lo expone a Internet.
 
-## Fechas, zona horaria y lógica de alertas
+## Pruebas funcionales
 
-- Se corrigió la interpretación de fechas y horas entre PostgreSQL y n8n. La zona de referencia es `America/Bogota`; se utilizaron alias SQL con fechas formateadas para evitar desplazamientos en las notificaciones.
-- Se ajustaron el disparador de radicación, las funciones `estadisticas_pqrs` y `siguiente_radicado` y las vistas `v_pqrs_estado` y `vi_vencidas` en Supabase. Las comprobaciones realizadas fueron favorables. El respaldo SQL exacto de estas definiciones sigue pendiente de incorporarse al repositorio; no se debe reconstruir por aproximación.
-- Se ajustó la vinculación de items (`pairedItem`) en la agrupación y la recuperación de los grupos originales a partir de las respuestas SMTP. Se verificó la exclusión de fallos totales y parciales en pruebas aisladas.
-- Se ajustó el registro de alertas para actualizar únicamente los radicados aceptados y registrar su alerta de forma atómica.
+| Prueba | Resultado |
+|---|---|
+| Radicación normal | PQRS-2026-0036 |
+| Rechazo de datos inválidos | Correcto |
+| Radicación anónima | PQRS-2026-0037, con los cuatro campos personales anonimizados y escalamiento por anonimato |
+| PQRS notificadas por vencimiento | 6 (4 correos de alerta recibidos) |
+| Alertas duplicadas en ejecuciones consecutivas | 0 |
+| Recuperación manual de un correo SMTP | Correcta |
 
-## Archivos exportados
+Las pruebas con el agente Gemini (0043, 0044) están en [pruebas-agente-gemini.md](../agente/pruebas-agente-gemini.md).
 
-| Archivo | Nodos | Tamaño de la copia limpia local |
-|---|---:|---:|
-| `01-radicacion-pqrs.json` | 18 | 31904 bytes |
-| `02-alerta-vencimiento.json` | 8 | 10754 bytes |
+## Base de datos: correcciones de seguridad y zona horaria
 
-Las exportaciones originales se conservaron en un respaldo privado fuera del repositorio. Se crearon copias portables eliminando referencias locales a credenciales, metadatos de propiedad y datos fijados; se conservaron los nodos, parámetros, conexiones y settings. La comparación estructural y la verificación SHA-256 de las copias incorporadas al proyecto fueron exitosas.
+Aplicadas con `datos/06-correcciones-zona-horaria.sql` y verificadas en Supabase:
 
-La auditoría preliminar encontró únicamente un correo en los metadatos compartidos de cada exportación. Después de la limpieza no hubo coincidencias en los patrones revisados. La búsqueda por patrones no garantiza ausencia absoluta de información sensible: revisar los cambios antes de cada publicación. Los JSON limpios todavía requieren asignar credenciales al importarlos; no se ha probado su importación en una instalación nueva.
+- RLS habilitado en las nueve tablas del esquema `public`, ocho vistas con `security_invoker = true` y permisos directos de las vistas retirados
+  a `PUBLIC`, `anon` y `authenticated`. Permisos de ejecución restringidos en `estadisticas_pqrs(date, date)`, `fn_pqrs_before_write()` y
+  `siguiente_radicado()`.
+- `fecha_radicacion` y `actualizado_en` se almacenan en UTC; los vencimientos, los indicadores y el año del radicado se calculan según
+  `America/Bogota`. Los correos usan alias SQL con fechas ya formateadas para evitar desplazamientos.
+- Se ajustaron la vinculación de ítems (`pairedItem`) en la agrupación de alertas y el registro de alertas, que actualiza únicamente los
+  radicados aceptados por SMTP y registra la alerta de forma atómica.
 
-## Seguridad y alcance de la demostración
+La migración no necesita ejecutarse de nuevo en la base ya configurada.
 
-- No versionar `.env`, contraseñas, claves API, datos personales reales, exportaciones de credenciales ni respaldos privados.
-- No versionar el enlace simbólico local `automatizacion/pki/4cdc2cb7.0`.
-- Mantener TLS validado; comprobar el origen y la vigencia de la CA.
-- Conservar el volumen de n8n y limitar el acceso al editor a usuarios de confianza.
-- Para producción, evaluar concurrencia, reintentos durables, permisos de mínimo privilegio, conservación de datos de ejecución y protección de los datos que se transmiten al servicio de IA.
+## Incidente SMTP
 
-## Pendientes al corte del documento
+Durante las pruebas de fallo SMTP se modificó una credencial compartida por varios workflows y se observó `ECONNREFUSED 127.0.0.1:1`. Se
+restauró la credencial de Gmail (`smtp.gmail.com`, puerto 465, SSL/TLS activado) y la notificación pendiente de PQRS-2026-0037 se recuperó
+con un workflow auxiliar de solo lectura más un nodo SMTP (respuesta `250 2.0.0 OK`, recepción confirmada), sin crear otra PQRS ni modificar
+registros.
 
-- Respaldar las definiciones SQL corregidas de Supabase.
-- Confirmar el inventario completo de nodos que requieren credenciales y fijar la imagen Docker validada, sin modificar el contenedor funcional durante estas comprobaciones.
-- Revisar seguridad del conjunto de archivos que se publicará en GitHub y efectuar el commit.
-- Completar las pruebas de aceptación no acreditadas en este documento y publicar los dos workflows cuando lo indique la guía.
+## Seguridad y alcance
+
+- No versionar `.env`, contraseñas, claves, datos personales reales, exportaciones de credenciales ni respaldos privados. Tampoco el enlace
+  simbólico local `automatizacion/pki/4cdc2cb7.0`.
+- Mantener TLS validado y comprobar el origen y la vigencia de la CA. Limitar el acceso al editor de n8n y conservar su volumen.
+- La búsqueda por patrones en los JSON exportados no garantiza la ausencia de datos sensibles.
+- El historial de n8n puede conservar los datos originales recibidos por el formulario, y la descripción libre puede contener información
+  personal escrita por el ciudadano.
+
+## Limitaciones
+
+- La recuperación de notificaciones SMTP fallidas fue manual, y la prueba de fallo parcial de SMTP fue simulada.
+- No se verificó la prevención de duplicados bajo ejecuciones concurrentes.
+- La migración SQL consolidada no se probó desde cero en una instalación independiente.
+- El disparador programado no excluye festivos ni recupera ejecuciones perdidas.
+- Para producción: evaluar concurrencia, reintentos durables, privilegios mínimos y protección de los datos enviados al servicio de IA.
 
 ## Referencias técnicas
 
 - [n8n: URL de webhooks](https://docs.n8n.io/hosting/configuration/configuration-examples/webhook-url/) (`N8N_WEBHOOK_URL` en la versión utilizada).
 - [n8n: variables de seguridad](https://docs.n8n.io/hosting/configuration/environment-variables/security/).
 - [n8n: certificados de confianza personalizados](https://docs.n8n.io/hosting/configuration/configuration-examples/custom-certificate-authority/).
-- [Groq: límites de uso](https://console.groq.com/docs/rate-limits).
 
----
+## Verificación del disparador automático del flujo de alertas
 
-## Correcciones adicionales de seguridad y zona horaria
+El flujo `PQRS Villa Esperanza - 2 Alerta de vencimiento` usa un Schedule Trigger con la expresión `0 7 * * 1-5` (lunes a viernes a las
+7:00). La zona horaria es `America/Bogota`: `TZ` y `GENERIC_TIMEZONE` del contenedor de n8n tienen ese valor (el workflow no define una zona propia
+y usa la de la instancia). La sesión de PostgreSQL es UTC, pero las consultas convierten con `AT TIME ZONE 'America/Bogota'`.
 
-Las siguientes mejoras fueron aplicadas y verificadas
-durante el desarrollo del Caso 3 PQRS.
-
-### Seguridad de PostgreSQL
-
-- RLS habilitado en las nueve tablas del esquema public.
-- Ocho vistas configuradas con security_invoker = true.
-- Permisos directos de las ocho vistas retirados de
-  PUBLIC, anon y authenticated.
-- Permisos de ejecucion restringidos para las funciones:
-  - estadisticas_pqrs(date, date)
-  - fn_pqrs_before_write()
-  - siguiente_radicado()
-- Permisos directos de postgres y service_role conservados
-  en los objetos auditados.
-- Acceso de lectura desde n8n verificado mediante
-  la credencial PostgreSQL existente.
-
-### Tratamiento de fechas
-
-- Almacenamiento automatico de fecha_radicacion y
-  actualizado_en en UTC.
-- Funcion del trigger configurada para ejecutarse en UTC.
-- Calculo de vencimientos e indicadores segun America/Bogota.
-- Generacion del anio del radicado segun la fecha colombiana.
-
-### Migracion SQL
-
-Las correcciones estan respaldadas en:
-
-`datos/06-correcciones-zona-horaria.sql`
-
-En una instalacion nueva debe aplicarse despues de los
-scripts anteriores de preparacion de la base de datos.
-
-No es necesario ejecutarlo nuevamente sobre la base
-de datos utilizada durante el desarrollo.
-
-### Resultados verificados
-
-| Comprobacion | Resultado |
+| Fecha | Resultado |
 |---|---|
-| Tablas con RLS habilitado | 9 de 9 |
-| Vistas con security_invoker | 8 de 8 |
-| Funciones auditadas con permisos restringidos | 3 de 3 |
-| PQRS conservadas | 36 |
-| Alertas conservadas | 6 |
-| Conexion PostgreSQL desde n8n | Exitosa |
-| Consulta de las ocho vistas desde SQL Editor | Exitosa |
+| 4 de diciembre | Ejecución manual: 6 PQRS por vencer y 4 correos (uno por dependencia); la repetición no envió nada porque `alerta_enviada` ya era verdadera |
+| 7 de diciembre, 7:00 | No hubo ejecución: el computador estaba apagado (Windows y el contenedor arrancaron a las 12:36). El cron no recupera ejecuciones perdidas |
+| 7 de diciembre, 13:56 | Disparador automático observado con un cron temporal (`56 13 7 12 *`): ejecución #33, modo `trigger`, correcta en 1,6 s, ruta `Sin alertas hoy` |
+| 7 de diciembre, 13:58 | Cron original `0 7 * * 1-5` restaurado y publicado; los parámetros de los 8 nodos coinciden con `02-alerta-vencimiento.json` |
 
-### Consideraciones y limitaciones
-
-La vista v_pqrs_publica no expone directamente nombres
-ni correos, pero contiene asuntos que podrian incluir
-informacion personal. Su acceso directo tambien se restringio.
-
-El acceso a los datos debe realizarse mediante componentes
-backend autorizados. No se deben exponer credenciales
-administrativas en aplicaciones cliente.
-
-La conexion actual utiliza postgres. Para un entorno real
-se recomienda implementar un usuario de servicio con
-privilegios minimos.
-
-Las correcciones individuales fueron verificadas en Supabase.
-La migracion consolidada aun no ha sido probada desde cero
-en una instalacion independiente.
-
-Las comprobaciones realizadas no constituyen una auditoria
-exhaustiva de seguridad de toda la base de datos.
-
----
-
-## Cierre de la etapa de automatizacion n8n
-
-Fecha de validacion: 5 de diciembre de 2026.
-
-### Workflows definitivos
-
-| Workflow | Nodos | Estado local |
-|---|---:|---|
-| Radicacion PQRS | 16 | Publicado |
-| Alertas de vencimiento | 8 | Publicado |
-
-En n8n 2.45.7 se utiliza Publish para habilitar
-los disparadores de produccion.
-
-Los workflows temporales y de recuperacion SMTP
-deben permanecer sin publicar.
-
-### Formulario de produccion
-
-URL local utilizada durante la demostracion:
-
-http://localhost:5679/form/fdcc8890-b786-4703-a350-83e3e459b116
-
-El formulario puede abrirse sin ejecutar manualmente
-el workflow desde el editor de n8n.
-
-La URL puede cambiar al importar el workflow en otra
-instancia.
-
-Se verifico la disponibilidad del formulario de produccion.
-El envio completo mediante esta URL queda pendiente
-de una prueba final.
-
-La instancia permanece restringida a localhost.
-Publicar un workflow no significa exponerlo a Internet.
-
-### Programacion de alertas
-
-- Expresion cron: 0 7 * * 1-5
-- Frecuencia: lunes a viernes.
-- Hora: 7:00 AM.
-- Zona horaria de la instancia: America/Bogota.
-- El disparador cron no excluye automaticamente festivos.
-- Docker y el contenedor n8n-pqrs deben permanecer activos.
-
-La prueba manual del flujo fue exitosa.
-La primera ejecucion programada real queda pendiente
-de observacion.
-
-### Pruebas funcionales verificadas
-
-| Prueba | Resultado |
-|---|---|
-| Radicacion normal | PQRS-2026-0036 |
-| Rechazo de datos invalidos | Exitoso |
-| Radicacion anonima | PQRS-2026-0037 |
-| Campos personales anonimizados | 4 de 4 |
-| Escalamiento por anonimato | Exitoso |
-| PQRS notificadas por vencimiento | 6 |
-| Correos de alertas recibidos | 4 |
-| Alertas duplicadas en prueba consecutiva | 0 |
-| Recuperacion manual de correo SMTP | Exitosa |
-
-### Incidente SMTP y solucion
-
-Durante las pruebas de fallo SMTP se modifico
-una credencial compartida por varios workflows.
-
-Error observado:
-
-ECONNREFUSED 127.0.0.1:1
-
-Se restauro la credencial de Gmail mediante:
-
-- Host: smtp.gmail.com
-- Puerto: 465
-- SSL/TLS: activado.
-- Credencial local: SMTP - Gmail PQRS.
-
-La notificacion pendiente de la PQRS-2026-0037
-se recupero mediante un workflow auxiliar con una
-consulta PostgreSQL de solo lectura y un nodo SMTP.
-
-El servidor devolvio 250 2.0.0 OK y se confirmo
-la recepcion efectiva del correo.
-
-No se genero otra PQRS ni se modificaron los
-registros existentes durante la recuperacion.
-
-### Estado de la base de datos al cierre de las pruebas
-
-| Indicador | Total |
-|---|---:|
-| PQRS registradas | 37 |
-| Solicitudes anonimas | 4 |
-| Registros de bitacora | 37 |
-| Alertas registradas | 6 |
-
-### Versiones portables del repositorio
-
-Los archivos JSON definitivos conservan los nodos,
-las conexiones y la configuracion de los workflows.
-
-Se retiraron las referencias a credenciales,
-los metadatos internos y los datos fijados.
-
-Las copias se guardaron con active = false para
-evitar activaciones accidentales al importarlas.
-
-Los workflows originales permanecen publicados
-en la instancia local.
-
-Despues de importar, se deben configurar nuevamente
-las credenciales y publicar los workflows requeridos.
-
-### Limitaciones registradas
-
-- La solicitud anonima fue clasificada como queja
-  en lugar de denuncia.
-- La recuperacion de notificaciones SMTP fallidas
-  fue manual, no automatica.
-- La prueba de fallo parcial SMTP fue simulada.
-- No se ha verificado la prevencion de duplicados
-  bajo ejecuciones concurrentes.
-- El historial de n8n puede conservar datos
-  originales recibidos por el formulario.
-- La descripcion libre puede contener informacion
-  personal introducida por el ciudadano.
-- La migracion SQL consolidada no ha sido probada
-  desde cero en una instalacion independiente.
-
-Esta seccion actualiza el estado de los workflows
-y los resultados de las pruebas descritas anteriormente.
+La ejecución #33 no envió correos ni cambió datos: la consulta devolvió 0 candidatas. Las cinco PQRS dentro de la ventana de 0 a 3 días
+hábiles (0021, 0026, 0022, 0023 y 0024) ya tenían `alerta_enviada = true`, por lo que no se repiten avisos; las seis alertas
+registradas el 4 de diciembre son un conjunto distinto (esas cinco más la 0020, que ya venció). Limitaciones: el cron no excluye festivos y
+requiere que n8n esté encendido a la hora programada.
