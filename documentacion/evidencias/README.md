@@ -2,7 +2,7 @@
 
 Capturas de pantalla de las verificaciones y consultas realizadas durante el desarrollo del sistema de gestión de PQRS de la Alcaldía de
 Villa Esperanza (entidad ficticia del escenario académico). Los datos mostrados son ficticios. Cada imagen es una copia recortada de la
-captura original: se retiraron la barra de direcciones y de pestañas del navegador y la barra de tareas del sistema operativo; el
+captura original, almacenada en la carpeta `evidencias/` del componente técnico al que pertenece (`seguridad/`, `datos/`, `comun/`, `mcp/` y `automatizacion/`): se retiraron la barra de direcciones y de pestañas del navegador y la barra de tareas del sistema operativo; el
 contenido de la consulta y de su resultado no se modificó.
 
 ## Cómo leer esta galería
@@ -29,7 +29,7 @@ contenido de la consulta y de su resultado no se modificó.
 **Objetivo.** Comprobar que la seguridad a nivel de fila (RLS) está activada en las tablas del esquema `public`, además de verificar el
 número de días hábiles por año del calendario.
 
-![Verificación de RLS y de días hábiles por año](01-verificacion-rls.webp)
+![Verificación de RLS y de días hábiles por año](../../seguridad/evidencias/01-verificacion-rls.webp)
 
 **Resultado obtenido.** La consulta a `pg_tables` devuelve nueve tablas (`alertas`, `bitacora_agente`, `calendario`, `dependencias`,
 `eventos`, `festivos`, `pqrs`, `respuestas` y `tipos_pqrs`), todas con `rls_activado = true`. La segunda consulta (a la derecha) devuelve 243 días
@@ -46,7 +46,7 @@ describe en [seguridad/matriz-exposicion.md](../../seguridad/matriz-exposicion.m
 
 **Objetivo.** Verificar que las funciones `sumar_dias_habiles` y `dias_habiles_entre` saltan fines de semana y festivos colombianos.
 
-![Resultado de las funciones de días hábiles en SQL](02-calculo-plazos-sql.webp)
+![Resultado de las funciones de días hábiles en SQL](../../datos/evidencias/02-calculo-plazos-sql.webp)
 
 **Resultado obtenido.**
 
@@ -67,7 +67,7 @@ la evidencia 4 contrasta estos mismos valores con la implementación en JavaScri
 
 **Objetivo.** Comprobar el volumen de PQRS de prueba y que las PQRS anónimas no conservan datos identificativos.
 
-![Consulta de integridad de los datos de prueba](03-integridad-datos-prueba.webp)
+![Consulta de integridad de los datos de prueba](../../datos/evidencias/03-integridad-datos-prueba.webp)
 
 **Resultado obtenido.** 35 PQRS, 13 respondidas, 3 anónimas y 0 con fuga de datos (ninguna PQRS anónima tiene nombre, documento, correo
 ni teléfono).
@@ -82,7 +82,7 @@ vigente (40 PQRS, 5 anónimas, 13 respuestas y fuga de datos igual a 0) se encue
 
 **Objetivo.** Verificar el módulo `comun/dias-habiles.js`, que replica en JavaScript el cálculo de días hábiles y de fechas límite.
 
-![Salida de comun/probar-dias-habiles.js](04-pruebas-dias-habiles-js.webp)
+![Salida de comun/probar-dias-habiles.js](../../comun/evidencias/04-pruebas-dias-habiles-js.webp)
 
 **Resultado obtenido.** Los 19 casos terminan en `OK` y el resumen indica «Todo en orden: 0 fallas». Los casos cubren el número de festivos de
 2026 y 2027 (18 en cada año), los festivos trasladados (Reyes, San Pedro), la exclusión de sábados y del 8 de diciembre, las sumas desde
@@ -98,7 +98,7 @@ PQRS (petición 15, solicitud de información 10 y consulta 30 días hábiles).
 
 **Objetivo.** Comprobar la herramienta `consultar_pqrs` del servidor MCP administrativo en lenguaje natural y en modo de solo lectura.
 
-![Consulta de PQRS-2026-0002 desde Claude Desktop](05-consulta-mcp.webp)
+![Consulta de PQRS-2026-0002 desde Claude Desktop](../../mcp/evidencias/05-consulta-mcp.webp)
 
 **Resultado obtenido.** El cliente invoca `consultar_pqrs` del servidor `pqrs-villa-esperanza` y devuelve, para `PQRS-2026-0002`: queja,
 Secretaría de Obras, asunto «Hueco en la calle 5 frente al colegio», prioridad alta, estado en trámite, fecha límite 2026-11-25
@@ -115,7 +115,7 @@ servidor y sus pruebas se describen en [mcp/README.md](../../mcp/README.md); la 
 
 **Objetivo.** Comprobar la consulta «¿Qué PQRS de Salud vencen esta semana?» (criterio de aceptación 4) mediante `listar_por_vencer`.
 
-![Consulta de PQRS de Salud por vencer desde Claude Desktop](06-consulta-salud-mcp.webp)
+![Consulta de PQRS de Salud por vencer desde Claude Desktop](../../mcp/evidencias/06-consulta-salud-mcp.webp)
 
 **Resultado obtenido.** El cliente invoca `listar_por_vencer` y responde con dos PQRS de Salud: `PQRS-2026-0026` (queja, fecha límite
 2026-12-07, 1 día hábil) y `PQRS-2026-0022` (petición, fecha límite 2026-12-09, 2 días hábiles). Ambas tienen prioridad normal.
@@ -131,7 +131,7 @@ una segunda ejecución, del 7 de diciembre de 2026 a las 03:36, con la respuesta
 **Objetivo.** Comprobar el estado de las alertas de vencimiento: cuántas PQRS están pendientes de alerta, cuántas alertas se registraron y si
 existen duplicados por radicado y tipo de alerta.
 
-![Consulta de control de alertas de vencimiento](07-control-alertas.webp)
+![Consulta de control de alertas de vencimiento](../../automatizacion/evidencias/07-control-alertas.webp)
 
 **Resultado obtenido.** `alertas_pendientes = 0`, `alertas_registradas = 6` y `alertas_duplicadas = 0`. La consulta de pendientes filtra las
 PQRS no respondidas, no vencidas, con 0 a 3 días hábiles restantes y sin alerta enviada.

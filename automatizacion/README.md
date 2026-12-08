@@ -287,6 +287,8 @@ El flujo busca solicitudes no respondidas, no vencidas, con 0 a 3 días hábiles
 | Salud | 0026, 0022 | 2 |
 | Total | | 6 |
 
+Control posterior de la tabla `alertas` (0 pendientes, 6 registradas, 0 duplicadas): [captura histórica](evidencias/07-control-alertas.webp); contexto en la [galería de evidencias](../documentacion/evidencias/README.md).
+
 Se recibieron cuatro correos reales en el buzón de prueba. Supabase registró seis alertas y seis solicitudes marcadas. Una segunda ejecución no encontró pendientes, recorrió `Sin alertas hoy` y no envió ni insertó nuevas alertas. Esto verifica prevención de duplicados en ejecuciones consecutivas, no concurrentes.
 
 ### Pruebas aisladas de fallo

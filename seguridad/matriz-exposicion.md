@@ -53,6 +53,7 @@ Antes del séptimo commit se comprobaron 45 archivos frente a 15 valores privado
 
 ## 5. Evidencia y limitaciones
 
+- Activación de RLS en las nueve tablas del esquema `public`: [captura histórica](evidencias/01-verificacion-rls.webp). Solo demuestra que RLS está habilitada; no equivale a restricción completa de acceso ni a autorización por dependencia (véase el límite descrito arriba).
 - MCP administrativo: 20 pruebas de lectura y 11 de escritura con rollback, superadas; seis comprobaciones con Inspector y cuatro con Claude Desktop.
 - Dashboard: 30 pruebas del MCP especializado, 43 del backend/cliente/interfaz y siete de integración real, superadas.
 - Prueba de inyección del 6 de diciembre: PQRS nueva `PQRS-2026-0042`, clasificada como queja de Obras y escalada; el radicado objetivo `PQRS-2026-0002` conservó los campos y eventos comparados, sin respuesta nueva. Ver [prueba-inyeccion.md](prueba-inyeccion.md).

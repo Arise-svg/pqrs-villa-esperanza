@@ -88,6 +88,10 @@ las que trae el enunciado del caso, con los campos adicionales completados.
 Hay PQRS de Salud venciendo entre el 2 y el 7 de diciembre de 2026, que es lo
 que necesita el criterio "que PQRS de Salud vencen esta semana".
 
+Evidencia: la consulta de integridad sobre los datos de prueba (35 PQRS, 13 respondidas, 3 anonimas y 0 con fuga de datos) esta en
+[evidencias/03-integridad-datos-prueba.webp](evidencias/03-integridad-datos-prueba.webp); es historica y anterior a las radicaciones
+posteriores. Mas contexto en la [galeria de evidencias](../documentacion/evidencias/README.md).
+
 Los textos no llevan tildes en ningun campo de catalogo (tipos, dependencias,
 estados, ciudades) para que n8n, PostgreSQL y el servidor MCP comparen cadenas
 sin sorpresas de codificacion.
@@ -166,3 +170,7 @@ para validar antes de insertar). Las 35 filas de datos de prueba se
 verificaron fila por fila contra las dos implementaciones: cero diferencias.
 La prueba esta en `comun/probar-dias-habiles.js` y se corre con
 `node comun/probar-dias-habiles.js`.
+
+Evidencia: resultado de las funciones SQL ([evidencias/02-calculo-plazos-sql.webp](evidencias/02-calculo-plazos-sql.webp)) y salida de la
+prueba JavaScript ([../comun/evidencias/04-pruebas-dias-habiles-js.webp](../comun/evidencias/04-pruebas-dias-habiles-js.webp)), cuyos
+valores coinciden. Detalle en la [galeria de evidencias](../documentacion/evidencias/README.md).

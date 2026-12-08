@@ -63,6 +63,8 @@ manuales satisfactorias. El token de autenticación del Inspector no debe public
 | Claude Desktop | 4 | 0 |
 | Total | 41 | 0 |
 
+Capturas históricas de dos consultas desde Claude Desktop, del 5 de diciembre de 2026: [consulta de una PQRS con `consultar_pqrs`](evidencias/05-consulta-mcp.webp) y [consulta de PQRS de Salud con `listar_por_vencer`](evidencias/06-consulta-salud-mcp.webp). Su contexto y alcance están en la [galería de evidencias](../documentacion/evidencias/README.md).
+
 Las comprobaciones incluyen escenarios de rechazo esperado. Las pruebas transaccionales confirmaron que los registros ficticios no
 permanecieron almacenados tras el `ROLLBACK`. No constituyen una evaluación exhaustiva de seguridad, carga o concurrencia.
 
@@ -80,7 +82,7 @@ servidor Filesystem opcional de desarrollo, está en [configuracion-claude-deskt
 
 | Escenario | Resultado |
 |---|---|
-| Consulta en lenguaje natural de las PQRS de Salud próximas a vencer | PQRS-2026-0026 y PQRS-2026-0022 (el resultado depende de la fecha de consulta). Evidencia: [consulta-salud-vencen-esta-semana.md](evidencias/consulta-salud-vencen-esta-semana.md) |
+| Consulta en lenguaje natural de las PQRS de Salud próximas a vencer | PQRS-2026-0026 y PQRS-2026-0022 (el resultado depende de la fecha de consulta). Evidencia (ejecución del 7 de diciembre; captura de la ejecución del 5 de diciembre en [evidencias/06-consulta-salud-mcp.webp](evidencias/06-consulta-salud-mcp.webp)): [consulta-salud-vencen-esta-semana.md](evidencias/consulta-salud-vencen-esta-semana.md) |
 | Modificación en lenguaje natural | Reasignación de PQRS-2026-0035 de Obras a Movilidad, almacenada en PostgreSQL con el evento de trazabilidad n.º 82; fecha límite y estado sin cambios. Se utilizó este radicado porque PQRS-2026-0005 ya pertenecía a Movilidad |
 | Rechazo de una operación no permitida | Se rechazó una segunda respuesta para PQRS-2026-0001, ya respondida; las consultas posteriores confirmaron que los registros originales no cambiaron |
 
