@@ -157,6 +157,9 @@ Detalle del modelo de datos: [datos/modelo-de-datos.md](datos/modelo-de-datos.md
 Estado de la base el 7 de diciembre (despues de las pruebas integrales): 40 PQRS, 5 anonimas, 13
 respuestas, 78 eventos, 6 alertas, 40 registros de bitacora y 0 radicados duplicados.
 
+Capturas de las verificaciones en Supabase, de las pruebas de dias habiles y de las consultas desde Claude Desktop, con su fecha, alcance y
+limites: [galeria de evidencias](documentacion/evidencias/README.md).
+
 Pruebas automaticas repetidas el 7 de diciembre: MCP 20/20, dashboard 43/43 (44/44 el 8 de diciembre,
 tras agregar la prueba del indicador de cumplimiento), verificacion MCP del dashboard correcta y dias habiles 19/19.
 
@@ -174,6 +177,7 @@ las 7:00 de ese dia no ocurrio porque el equipo estaba apagado. Detalle en
 | [seguridad/matriz-exposicion.md](seguridad/matriz-exposicion.md) | Matriz de exposicion de las herramientas MCP |
 | [seguridad/prueba-inyeccion.md](seguridad/prueba-inyeccion.md) | Prueba de inyeccion de instrucciones y sus tres capas |
 | [seguridad/auditoria-credenciales.md](seguridad/auditoria-credenciales.md) | Auditoria de credenciales del repositorio |
+| [documentacion/evidencias/README.md](documentacion/evidencias/README.md) | Galeria de evidencias: verificaciones en Supabase, pruebas de dias habiles, consultas MCP y control de alertas |
 | [documentacion/criterios-de-aceptacion.md](documentacion/criterios-de-aceptacion.md) | Criterios de aceptacion, estado de la base, pruebas automaticas y correspondencia con la rubrica |
 | [mcp/README.md](mcp/README.md) | Servidor MCP: herramientas, instalacion, pruebas, integracion con Claude Desktop y criterio de aceptacion 4 |
 | [mcp/configuracion-claude-desktop.md](mcp/configuracion-claude-desktop.md) | Claude Desktop como cliente MCP: configuracion, Filesystem opcional, STDIO, permisos, verificacion y errores frecuentes |
